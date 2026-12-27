@@ -83,7 +83,7 @@ function CaseDrawer({ runId, caseId, onClose }: { runId: string; caseId: string;
             <h2 className="font-mono text-base font-semibold">{caseId}</h2>
             {d && <p className="text-xs text-muted">{CATEGORY_LABELS[d.category] ?? d.category} · {d.model} · {ms(d.latency_ms)} · {usd(d.cost_usd, 6)}</p>}
           </div>
-          <Button variant="secondary" onClick={onClose}>Close</Button>
+          <Button variant="secondary" onClick={onClose} autoFocus>Close</Button>
         </div>
         {detail.loading && <Loading />}
         {detail.error && <Notice tone="error">{detail.error}</Notice>}
@@ -235,33 +235,39 @@ export default function RunDetail() {
         </div>
       </div>
       <Card className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full text-left text-sm sm:min-w-[760px]">
           <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">Case</th>
-              <th scope="col" className="px-4 py-3 font-medium">Checked by code</th>
-              <th scope="col" className="px-4 py-3 font-medium">Judged by AI</th>
-              <th scope="col" className="px-4 py-3 font-medium">Latency</th>
-              <th scope="col" className="px-4 py-3 font-medium">Cost</th>
+              <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">Checked by code</th>
+              <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">Judged by AI</th>
+              <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">Latency</th>
+              <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">Cost</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((c) => (
               <tr key={c.case_id} className="hover:bg-bg">
-                <td className="max-w-md px-4 py-3">
+                <td className="max-w-[calc(100vw-4rem)] px-4 py-3 sm:max-w-md">
                   <button onClick={() => setOpen(c.case_id)} className="text-left font-mono text-xs font-semibold text-accent hover:underline">
                     {c.case_id}
                   </button>
                   <div className="truncate text-muted" title={c.input}>{c.input}</div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5 sm:hidden">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-muted">Code <StatusBadge status={c.status.deterministic} /></span>
+                    {c.status.model !== "none" && (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-muted">AI <StatusBadge status={c.status.model} kind="model" /></span>
+                    )}
+                  </div>
                   {c.failed_checks.length > 0 && <div className="mt-1 text-xs text-fail">Failed: {c.failed_checks.map((n) => CHECK_LABELS[n] ?? n).join(", ")}</div>}
                 </td>
-                <td className="px-4 py-3"><StatusBadge status={c.status.deterministic} /></td>
-                <td className="px-4 py-3">
+                <td className="hidden px-4 py-3 sm:table-cell"><StatusBadge status={c.status.deterministic} /></td>
+                <td className="hidden px-4 py-3 sm:table-cell">
                   <StatusBadge status={c.status.model} kind="model" />
                   {c.grounded_score != null && <span className="ml-2 text-xs tabular-nums text-muted">{pct(c.grounded_score)}</span>}
                 </td>
-                <td className="px-4 py-3 tabular-nums">{ms(c.latency_ms)}</td>
-                <td className="px-4 py-3 tabular-nums">{usd(c.cost_usd, 6)}</td>
+                <td className="hidden px-4 py-3 tabular-nums sm:table-cell">{ms(c.latency_ms)}</td>
+                <td className="hidden px-4 py-3 tabular-nums sm:table-cell">{usd(c.cost_usd, 6)}</td>
               </tr>
             ))}
             {rows.length === 0 && (

@@ -27,7 +27,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], pollMs = 0) {
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-line bg-surface shadow-sm ${className}`}>{children}</section>;
+  return <section className={`min-w-0 rounded-xl border border-line bg-surface shadow-sm ${className}`}>{children}</section>;
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
@@ -129,7 +129,9 @@ export function Button({
   variant = "primary",
   disabled,
   type = "button",
+  autoFocus,
 }: {
+  autoFocus?: boolean;
   children: ReactNode;
   onClick?: () => void;
   variant?: "primary" | "secondary" | "danger";
@@ -146,6 +148,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
+      autoFocus={autoFocus}
       className={`inline-flex items-center justify-center rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${style}`}
     >
       {children}

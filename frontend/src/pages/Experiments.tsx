@@ -103,9 +103,9 @@ function Calibration({ d }: { d: any }) {
           <h3 className="text-sm font-semibold">Data</h3>
           <dl className="mt-2 space-y-1.5 text-sm">
             {Object.entries(d.dataset).map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[9rem_1fr] gap-2">
+              <div key={k} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
                 <dt className="text-muted">{k.replace(/_/g, " ")}</dt>
-                <dd className="break-words">{String(v)}</dd>
+                <dd className="break-all sm:break-words">{String(v)}</dd>
               </div>
             ))}
           </dl>
@@ -130,7 +130,7 @@ function Calibration({ d }: { d: any }) {
               <ul className="mt-1 space-y-2">
                 {list.length === 0 && <li className="text-sm text-muted">None in this sample.</li>}
                 {list.slice(0, 3).map((e: any) => (
-                  <li key={e.ragtruth_id} className="rounded-lg bg-bg p-2.5 text-xs">
+                  <li key={e.ragtruth_id} className="min-w-0 break-words rounded-lg bg-bg p-2.5 text-xs">
                     <span className="font-mono font-semibold">RAGTruth {e.ragtruth_id}</span> {e.label_types.length > 0 && <span className="text-muted">· {e.label_types.join(", ")}</span>}
                     <p className="mt-1 break-words text-muted">{(e.judge_flagged[0] ?? e.response_start).slice(0, 200)}…</p>
                   </li>
@@ -141,7 +141,7 @@ function Calibration({ d }: { d: any }) {
           {d.history && (
             <>
               <h3 className="mt-5 text-sm font-semibold">How the judge prompt was arrived at</h3>
-              <p className="mt-1 text-sm text-muted">{d.history}</p>
+              <p className="mt-1 break-words text-sm text-muted">{d.history}</p>
             </>
           )}
           <h3 className="mt-5 text-sm font-semibold">Limits</h3>

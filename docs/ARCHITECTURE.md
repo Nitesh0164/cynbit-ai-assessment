@@ -477,5 +477,5 @@ Recorded on 27 December 2026. Each item differs from the sections above; where t
 | I7 | Added `GET /api/experiments` (which results exist) and a `source=live|mock` parameter on `GET /api/experiments/{name}`. | The dashboard needs to know which result files exist before requesting them. |
 | I8 | A failed model call is charged to the budget at its reserved worst-case cost, unless the API rejected the request before processing it. | A timed-out request may still be billed. Over-counting spend is the safe direction. |
 | I9 | The model comparison reports "cases passing apart from the cost limit" next to the plain count. | The per-case cost limit is set for the default model, so a costlier model fails it on every case and the plain count hides everything else. |
-| I10 | The frontend has no component tests. It is covered by type-checking and a production build in CI. | Time. Backend behaviour, where the risk is, has 62 tests. |
+| I10 | The frontend has no component tests. It is covered by type-checking and a production build in CI. | Time. Backend behaviour, where the risk is, has 63 tests. |
 | I11 | Runs use one worker thread in mock mode and four in live mode. | Mock runs must be exactly repeatable. |

@@ -1,12 +1,15 @@
+import { lazy, Suspense } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { api, usd } from "./api";
-import { Notice, useAsync } from "./components/ui";
+import { Loading, Notice, useAsync } from "./components/ui";
 import Cases from "./pages/Cases";
 import Compare from "./pages/Compare";
-import Experiments from "./pages/Experiments";
 import Overview from "./pages/Overview";
 import RunDetail from "./pages/RunDetail";
 import Runs from "./pages/Runs";
+
+// The chart library is only needed here, so it is loaded on demand.
+const Experiments = lazy(() => import("./pages/Experiments"));
 
 const NAV = [
   { to: "/", label: "Overview", end: true },
@@ -81,7 +84,7 @@ export default function App() {
           <Route path="/runs" element={<Runs config={c} />} />
           <Route path="/runs/:runId" element={<RunDetail />} />
           <Route path="/compare" element={<Compare />} />
-          <Route path="/experiments" element={<Experiments />} />
+          <Route path="/experiments" element={<Suspense fallback={<Loading />}><Experiments /></Suspense>} />
           <Route path="/cases" element={<Cases />} />
         </Routes>
       </main>

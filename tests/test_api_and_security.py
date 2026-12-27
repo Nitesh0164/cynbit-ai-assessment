@@ -129,3 +129,13 @@ def test_cli_exit_codes(tmp_path, monkeypatch):
         runner.invoke(cli.app, ["run", "--mock", "--judge", "none", "--categories", "robustness", "--strict"]).exit_code
         == 1
     )
+
+
+def test_interrupted_runs_are_closed_at_startup_and_headers_are_set(svc):
+    pack = svc.pack()
+    run_id = svc.runner.create(svc.run_config(judge="none"), pack.cases[:1], pack.hash)
+    svc.store.update_run(run_id, status="running")
+    client = TestClient(create_app(svc))
+    run = client.get(f"/api/runs/{run_id}")
+    assert run.json()["status"] == "failed" and "Interrupted" in run.json()["error"]
+    assert run.headers["x-content-type-options"] == "nosniff" and run.headers["cache-control"] == "no-store"

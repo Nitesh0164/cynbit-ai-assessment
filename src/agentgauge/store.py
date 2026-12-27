@@ -157,6 +157,17 @@ class Store:
         with self._tx() as cur:
             cur.execute(f"UPDATE runs SET {cols} WHERE id = ?", (*fields.values(), run_id))
 
+    def fail_interrupted_runs(self) -> int:
+        """Mark runs left unfinished by a stopped process, so none stays 'running' for ever."""
+        with self._tx() as cur:
+            cur.execute(
+                "UPDATE runs SET status = 'failed', finished_at = ?, "
+                "error = 'Interrupted: the process stopped before the run finished.' "
+                "WHERE status IN ('queued', 'running')",
+                (now(),),
+            )
+            return cur.rowcount
+
     def get_run(self, run_id: str) -> dict | None:
         with self._tx() as cur:
             return self._row(cur.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone())

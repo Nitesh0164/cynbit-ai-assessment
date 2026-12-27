@@ -50,6 +50,19 @@ def create_app(services: Services | None = None) -> FastAPI:
     svc = services or build_services()
     settings = svc.settings
     app = FastAPI(title="AgentGauge", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    # Runs execute inside this process, so any run still marked unfinished at start-up was interrupted.
+    svc.store.fail_interrupted_runs()
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):  # noqa: ANN001, ANN202
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     cancels: dict[str, threading.Event] = {}
     active = threading.Lock()
 
