@@ -9,8 +9,10 @@ export default function Overview() {
   if (runs.loading && !runs.data) return <Loading />;
   if (runs.error) return <Notice tone="error">{runs.error}</Notice>;
   const finished = (runs.data ?? []).filter((r) => r.status === "done");
-  // Prefer the latest live, fault-free run; fall back to the latest finished run.
-  const latest = finished.find((r) => !r.simulated && r.faults.length === 0) ?? finished[0];
+  // Prefer the latest real run of the unmodified agent that was recorded as a baseline, then any real
+  // fault-free run, then whatever finished last. The run shown is always named and labelled by source.
+  const clean = finished.filter((r) => !r.simulated && r.faults.length === 0);
+  const latest = clean.find((r) => /baseline/i.test(r.label ?? "")) ?? clean[0] ?? finished[0];
   const b = budget.data;
   const j = calibration.data?.held_out?.llm_judge;
 

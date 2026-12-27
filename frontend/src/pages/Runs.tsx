@@ -133,15 +133,15 @@ export default function Runs({ config }: { config: Config | null }) {
       {runs.data && runs.data.length === 0 && <Empty title="No runs yet">Start a run above, or run <code>uv run agentgauge run</code> in a terminal.</Empty>}
       {runs.data && shown.length > 0 && (
         <Card className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-sm">
+          <table className="w-full text-left text-sm md:min-w-[820px]">
             <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Run</th>
-                <th scope="col" className="px-4 py-3 font-medium">Checked by code</th>
-                <th scope="col" className="px-4 py-3 font-medium">Judged by AI</th>
-                <th scope="col" className="px-4 py-3 font-medium">Latency p50</th>
-                <th scope="col" className="px-4 py-3 font-medium">Cost</th>
-                <th scope="col" className="px-4 py-3 font-medium">State</th>
+                <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">Checked by code</th>
+                <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">Judged by AI</th>
+                <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">Latency p50</th>
+                <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">Cost</th>
+                <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">State</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -158,21 +158,32 @@ export default function Runs({ config }: { config: Config | null }) {
                       <div className="mt-1.5">
                         <RunTags run={r} />
                       </div>
+                      {/* On narrow screens the other columns are folded into this cell. */}
+                      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs md:hidden">
+                        <dt className="text-muted">Checked by code</dt>
+                        <dd className="tabular-nums">{d.cases_passed}/{d.cases_passed + d.cases_failed} cases</dd>
+                        <dt className="text-muted">Judged by AI</dt>
+                        <dd className="tabular-nums">{m.mean_grounded == null ? "Not scored" : `${pct(m.mean_grounded, 1)} grounded`}</dd>
+                        <dt className="text-muted">Cost</dt>
+                        <dd className="tabular-nums">{usd(r.cost_usd)}{r.simulated ? " (simulated)" : ""}</dd>
+                        <dt className="text-muted">State</dt>
+                        <dd><RunStatus run={r} /></dd>
+                      </dl>
                     </td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="hidden px-4 py-3 tabular-nums md:table-cell">
                       {d.cases_passed}/{d.cases_passed + d.cases_failed} cases
                       <div className="text-xs text-muted">{pct(d.pass_rate, 1)} of checks</div>
                     </td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="hidden px-4 py-3 tabular-nums md:table-cell">
                       {m.mean_grounded == null ? <span className="text-muted">Not scored</span> : <>{pct(m.mean_grounded, 1)} grounded</>}
                       <div className="text-xs text-muted">{r.judge_model ?? "no judge"}</div>
                     </td>
-                    <td className="px-4 py-3 tabular-nums">{ms(r.summary.latency_ms.p50)}</td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="hidden px-4 py-3 tabular-nums md:table-cell">{ms(r.summary.latency_ms.p50)}</td>
+                    <td className="hidden px-4 py-3 tabular-nums md:table-cell">
                       {usd(r.cost_usd)}
                       {r.simulated && <div className="text-xs text-muted">simulated, nothing was charged</div>}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden px-4 py-3 md:table-cell">
                       <RunStatus run={r} />
                     </td>
                   </tr>

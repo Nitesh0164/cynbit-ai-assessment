@@ -134,8 +134,10 @@ def runs() -> None:
     """List stored runs."""
     svc = _services(False)
     for r in svc.store.list_runs():
+        source = "MOCK" if r["simulated"] else "recorded" if r.get("origin") == "recorded" else "live"
+        cost = f"${r['cost_usd']:.5f}" + (" (simulated)" if r["simulated"] else "")
         _echo(
-            f"{r['id']}  {r['status']:9} {r['provider']:6} {r['agent_model']:16} faults={','.join(r['faults']) or '-'}  ${r['cost_usd']:.5f}  {r['label'] or ''}"
+            f"{r['id']}  {r['status']:9} {source:8} {r['agent_model']:16} faults={','.join(r['faults']) or '-'}  {cost}  {r['label'] or ''}"
         )
 
 

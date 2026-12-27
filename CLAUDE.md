@@ -42,6 +42,7 @@ The email gives no further evaluation criteria and no mandatory report template.
 | 3 | Product requirements, architecture, implementation planning | Complete |
 | 4 | Implementation | Complete |
 | 5 | Evaluation experiments | Complete |
+| 5b | Quality hardening and verification (independent review, reruns, recorded results, frontend tests) | Complete |
 | 6 | Reports and documentation | Not started |
 | 7 | Security audit, then publication after approval | Not started |
 

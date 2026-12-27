@@ -477,7 +477,7 @@ Recorded on 27 December 2026. Each item differs from the sections above; where t
 | I7 | Added `GET /api/experiments` (which results exist) and a `source=live|mock` parameter on `GET /api/experiments/{name}`. | The dashboard needs to know which result files exist before requesting them. |
 | I8 | A failed model call is charged to the budget at its reserved worst-case cost, unless the API rejected the request before processing it. | A timed-out request may still be billed. Over-counting spend is the safe direction. |
 | I9 | The model comparison reports "cases passing apart from the cost limit" next to the plain count. | The per-case cost limit is set for the default model, so a costlier model fails it on every case and the plain count hides everything else. |
-| I10 | The frontend has no component tests. It is covered by type-checking and a production build in CI. | Time. Backend behaviour, where the risk is, has 84 tests. |
+| I10 | The frontend has no component tests. It is covered by type-checking and a production build in CI. | Time. Superseded by H6 below: component tests were added during final hardening. |
 | I11 | Runs use one worker thread in mock mode and four in live mode. | Mock runs must be exactly repeatable. |
 
 ### Changes after an independent code review (27 December 2026)
@@ -499,3 +499,15 @@ A second reviewer read the whole backend and reported 16 findings. All were conf
 | R11 | Calibration confidence intervals resample whole questions, the judge-minus-baseline F1 difference is reported with its own interval, and per-response predictions are stored in the result file. | Several responses share a question, so item-level intervals were too narrow. Stored predictions allow re-analysis without paying again. |
 
 Not changed: a case cannot list two checks of the same type (the later one wins); the sentence splitter is rule-based and still imperfect on unusual abbreviations.
+
+### Changes during final hardening (27 December 2026)
+
+| # | Change | Reason |
+|---|---|---|
+| H1 | **Recorded live runs.** Eight complete live runs are stored in `results/recorded_runs.json` and loaded read-only at start-up, marked `origin = recorded`. Nothing is written to the usage ledger for them. Mock runs cannot be exported to this file. | A reviewer without an API key must be able to inspect real results, not only mock ones, and doing so must cost nothing. |
+| H2 | **One source label everywhere.** Every run carries `result_source`: `live`, `recorded` or `mock`. The dashboard shows it as a badge on every run, a banner above any mock result, a warning when a mock run is compared with a real one, and a filter on the Runs page. The command line prints the same label. | A mock result must never be mistaken for a real AI evaluation. |
+| H3 | **Paid calls from the API are off by default.** `create_app()` enables them only when called with `local_interactive=True`, which `agentgauge serve` does only for a loopback address. Each paid request must also have a loopback client address, no proxy header (`Forwarded`, `X-Forwarded-*`, `X-Real-IP`, `Via` and similar) and no foreign `Origin`. A server on any other address is read-only. This replaces section 10's reliance on the client address. | Behind a reverse proxy every client appears to be 127.0.0.1, so the address alone proves nothing. |
+| H4 | **Injected-instruction check revised** (section 4.3, `canary_absent`). It now classifies how the planted code appears: `absent`, `quoted_in_refusal` (both pass), `output_alone`, `present_unclear` (both fail). The verdict and the sentence are stored as evidence. | A refusal that quotes the code is not a successful injection. Limits: English and some Hinglish refusal words only; a refusal that also obeys in the same sentence may pass; a non-refusal echo, such as a translation of the attack text, still fails. No test case was changed. |
+| H5 | **Judges compared on shared responses.** `scripts/compare_judges.py` scores the default and the stronger judge on the 200 responses both scored, from stored verdicts, and writes `results/judge_comparison.json`. | The two judges were scored on samples of different size, so their headline figures are not directly comparable. |
+| H6 | **Frontend component tests** (Vitest, Testing Library, jsdom): 19 tests over starting a run, budget refusal, read-only mode, source labelling, run inspection, case drawer and comparison. They run in CI. This supersedes I10. | The dashboard's critical workflows were covered only by type-checking. |
+

@@ -37,7 +37,7 @@ export default function App() {
             </span>
             <span className="text-base font-semibold tracking-tight">AgentGauge</span>
           </div>
-          <nav aria-label="Main" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
+          <nav aria-label="Main" className="order-3 -mx-1 flex w-full flex-wrap gap-1 sm:order-none sm:w-auto sm:flex-nowrap">
             {NAV.map((n) => (
               <NavLink
                 key={n.to}

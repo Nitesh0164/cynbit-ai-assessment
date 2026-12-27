@@ -18,7 +18,7 @@
 
 ## Phase 4: Implementation tasks
 
-**Outcome (27 Dec 2026).** P0 and P1 tasks are done, plus the test-cases screen and the answer-correctness judge from P2 (the judge exists but no case uses it yet). Not done: frontend component tests, a manual responsive check at 360 px on a real device, the P3 items. Differences from the plan are listed in `docs/ARCHITECTURE.md` section 15.
+**Outcome (27 Dec 2026).** P0 and P1 tasks are done, plus the test-cases screen and the answer-correctness judge from P2 (the judge exists but no case uses it yet). Not done: a manual responsive check on a real phone (checked in a headless browser at 360, 768 and 1280 px instead), the P3 items. Frontend component tests were added later, during final hardening. Differences from the plan are listed in `docs/ARCHITECTURE.md` section 15.
 
 Priority: **P0** the product does not exist without it; **P1** required for the acceptance criteria; **P2** improves the result; **P3** stretch. Work top to bottom. Requirement and criterion IDs refer to `docs/PRODUCT_REQUIREMENTS.md`.
 

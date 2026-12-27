@@ -1,0 +1,62 @@
+{
+  "what_this_shows": "Both judges scored on the same held-out RAGTruth responses, computed from stored per-response verdicts. No model call was made to produce this file.",
+  "shared_responses": 200,
+  "shared_positive": 25,
+  "distinct_questions": 123,
+  "judges": {
+    "llm:gpt-6-luna": {
+      "n": 200,
+      "tp": 24,
+      "fp": 81,
+      "fn": 1,
+      "tn": 94,
+      "precision": 0.2286,
+      "recall": 0.96,
+      "f1": 0.3692,
+      "accuracy": 0.59,
+      "f1_ci95": [
+        0.2667,
+        0.4722
+      ]
+    },
+    "llm:gpt-6.1-terra": {
+      "n": 200,
+      "tp": 24,
+      "fp": 66,
+      "fn": 1,
+      "tn": 109,
+      "precision": 0.2667,
+      "recall": 0.96,
+      "f1": 0.4174,
+      "accuracy": 0.665,
+      "f1_ci95": [
+        0.3009,
+        0.541
+      ]
+    }
+  },
+  "overlap_baseline": {
+    "n": 200,
+    "tp": 20,
+    "fp": 79,
+    "fn": 5,
+    "tn": 96,
+    "precision": 0.202,
+    "recall": 0.8,
+    "f1": 0.3226,
+    "accuracy": 0.58,
+    "f1_ci95": [
+      0.2185,
+      0.4333
+    ]
+  },
+  "second_minus_first_f1": {
+    "difference": 0.0482,
+    "ci95": [
+      0.0,
+      0.0966
+    ],
+    "interval_excludes_zero": false
+  },
+  "note": "Difference is llm:gpt-6.1-terra minus llm:gpt-6-luna. Intervals resample whole questions. One run of each judge; verdicts can change between runs."
+}
