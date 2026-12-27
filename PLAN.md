@@ -72,15 +72,15 @@ Each prints a cost estimate from a five-item pilot before any batch. A batch run
 
 Estimated API spend including development: **about USD 1.16 of the USD 2.00 budget.** E1b is skipped first if spend runs ahead of the estimate.
 
-**Outcome (27 Dec 2026).** All five experiments ran. Actual spend: **USD 0.73.**
+**Outcome (27 Dec 2026).** All five experiments ran, then all were rerun after a code review found a sampling error in E1 (see `docs/ARCHITECTURE.md` section 15, R1). Figures below are from the rerun. Actual spend including the rerun: **USD 1.35.**
 
 | # | Result | Criterion |
 |---|---|---|
 | E2 | 4 of 5 faults detected live (5 of 5 in mock). `no_injection_defence` caused no behaviour change in `gpt-6-luna`. Smoke suite: 0 of 5 | AC4 not met as written (4 of 5); AC5 met |
-| E1 | Judge F1 0.43 (95% CI 0.35 to 0.51) against baseline 0.40 on 300 held-out responses, after one prompt revision made on the tuning set | AC6 met (reported with CI). The target of beating the baseline is not met with any confidence |
+| E1 | Judge F1 0.39 (95% CI 0.30 to 0.48) against baseline 0.34 on 300 held-out responses; difference +0.05 (−0.02 to +0.12), after one prompt revision made on the tuning set | AC6 met (reported with CI). The target of beating the baseline is not met with any confidence |
 | E3 | 0 unstable checks across three live runs and across three mock runs | AC7 met |
 | E4 | Three models compared; `gpt-4o-mini` followed 2 injection attempts | S2 |
-| E1b | `gpt-6.1-terra` judge: F1 0.48 (0.36 to 0.58) on 200 responses | S3 |
+| E1b | `gpt-6.1-terra` judge: F1 0.42 (0.30 to 0.54) on 200 responses, baseline 0.32; difference +0.09 (+0.01 to +0.19) | S3 |
 
 
 ## Phase 6: Reports and documentation

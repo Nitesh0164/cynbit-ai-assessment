@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T07:02:42+00:00",
+  "generated_at": "2026-12-27T07:38:30+00:00",
   "mode": "mock (scripted provider, not a real model)",
   "provider": "mock",
   "agent_model": "mock-small",
@@ -12,98 +12,125 @@
     "url": "https://github.com/ParticleMedia/RAGTruth",
     "task": "QA (answers generated from retrieved passages, MS MARCO)",
     "tuning_set": "100 responses sampled from the train split (seed 7)",
-    "held_out_set": "300 responses sampled from the test split (seed 11), excluding the 300 used in round 1",
-    "held_out_positive": 48,
-    "note": "Both judge prompts and the overlap threshold were fixed before this held-out set was scored."
+    "held_out_set": "300 responses sampled from the test split (seed 11), excluding the 300 scored in round 1",
+    "held_out_positive": 41,
+    "held_out_distinct_questions": 140,
+    "note": "Both judge prompts and the overlap threshold were fixed before this held-out set was scored. Tuning and held-out items share no questions."
   },
   "held_out": {
     "llm_judge": {
       "n": 300,
-      "tp": 47,
-      "fp": 201,
+      "tp": 40,
+      "fp": 193,
       "fn": 1,
-      "tn": 51,
-      "precision": 0.1895,
-      "recall": 0.9792,
-      "f1": 0.3176,
-      "accuracy": 0.3267,
+      "tn": 66,
+      "precision": 0.1717,
+      "recall": 0.9756,
+      "f1": 0.292,
+      "accuracy": 0.3533,
       "precision_ci95": [
-        0.1458,
-        0.2389
+        0.1239,
+        0.2213
       ],
       "recall_ci95": [
-        0.9298,
+        0.9167,
         1.0
       ],
       "f1_ci95": [
-        0.2544,
-        0.3856
+        0.219,
+        0.3596
       ],
       "judge_failures_scored_by_fallback": 0
     },
     "overlap_baseline": {
       "n": 300,
-      "tp": 44,
-      "fp": 128,
-      "fn": 4,
-      "tn": 124,
-      "precision": 0.2558,
-      "recall": 0.9167,
-      "f1": 0.4,
-      "accuracy": 0.56,
+      "tp": 32,
+      "fp": 114,
+      "fn": 9,
+      "tn": 145,
+      "precision": 0.2192,
+      "recall": 0.7805,
+      "f1": 0.3422,
+      "accuracy": 0.59,
       "precision_ci95": [
-        0.1976,
-        0.3193
+        0.1529,
+        0.2866
       ],
       "recall_ci95": [
-        0.8298,
-        0.9808
+        0.6486,
+        0.9062
       ],
       "f1_ci95": [
-        0.3229,
-        0.4758
+        0.2514,
+        0.4264
       ],
       "threshold": 0.45
     },
     "flag_everything_baseline": {
       "n": 300,
-      "tp": 48,
-      "fp": 252,
+      "tp": 41,
+      "fp": 259,
       "fn": 0,
       "tn": 0,
-      "precision": 0.16,
+      "precision": 0.1367,
       "recall": 1.0,
-      "f1": 0.2759,
-      "accuracy": 0.16
+      "f1": 0.2405,
+      "accuracy": 0.1367
     }
   },
-  "history": "Round 1 (results/calibration_round1.json) scored the first, strict judge prompt on a different held-out sample: precision 0.24, recall 0.96, F1 0.39, no better than word overlap. The balanced prompt was then written using the tuning set only (tuning F1 0.53 to 0.60).",
+  "judge_minus_baseline_f1": {
+    "difference": -0.0502,
+    "ci95": [
+      -0.0988,
+      -0.001
+    ],
+    "interval_excludes_zero": true
+  },
+  "intervals": "95% bootstrap intervals that resample whole questions, because several responses share a question.",
   "recall_by_human_label_type": {
     "Evident Baseless Info": {
-      "responses": 34,
-      "flagged_by_judge": 33
-    },
-    "Evident Conflict": {
-      "responses": 8,
-      "flagged_by_judge": 8
+      "responses": 24,
+      "flagged_by_judge": 24
     },
     "Subtle Baseless Info": {
       "responses": 11,
       "flagged_by_judge": 11
+    },
+    "Evident Conflict": {
+      "responses": 7,
+      "flagged_by_judge": 6
     }
   },
   "failure_cases": {
     "missed_hallucinations": [
       {
-        "ragtruth_id": "16056",
+        "ragtruth_id": "12765",
         "label_types": [
-          "Evident Baseless Info"
+          "Evident Conflict"
         ],
-        "response_start": "To perform skill moves on FIFA 16 for Xbox One, you need to use combinations of buttons on your controller. For example, to do a Ball Juggle while your character is standing, hold LT and tap RB. Video guides showing what each skill move loo",
+        "response_start": "Based on the provided passages, the treatment for an asset discarded as per the Income Tax Act is as follows:\n\n1. If an asset is discarded by a business without selling it, the scrap value of the asset can be reduced from the block of asset",
         "judge_flagged": []
       }
     ],
     "false_alarms": [
+      {
+        "ragtruth_id": "17758",
+        "label_types": [],
+        "response_start": "Sure! Here's my answer based on the given passages:\n\nThe main difference between SMS (Short Message Service) and MMS (Multimedia Messaging Service) is that SMS is limited to sending text-only messages, while MMS allows for sending multimedi",
+        "judge_flagged": [
+          "Here's my answer based on the given passages:",
+          "The main difference between SMS (Short Message Service) and MMS (Multimedia Messaging Service) is that SMS is limited to sending text-only messages, while MMS allows for sending multimedia content such as images, videos, and audio files, in addition to text."
+        ]
+      },
+      {
+        "ragtruth_id": "16666",
+        "label_types": [],
+        "response_start": "Based on the provided passages, technology has changed the workplace in several ways, including:\n\n1. Increased efficiency and productivity (Passage 1)\n2. Changed attitudes and processes (Passage 2)\n3. Rapid technological advancements (Passa",
+        "judge_flagged": [
+          "Based on the provided passages, technology has changed the workplace in several ways, including:",
+          "Employees can now interact with a global market and work remotely with the help of technology."
+        ]
+      },
       {
         "ragtruth_id": "16507",
         "label_types": [],
@@ -114,30 +141,12 @@
         ]
       },
       {
-        "ragtruth_id": "17757",
+        "ragtruth_id": "17057",
         "label_types": [],
-        "response_start": "Based on the provided passages, the main differences between SMS (Short Message Service) and MMS (Multimedia Messaging Service) are:\n\n1. Content types: SMS allows sending only text messages, while MMS enables sending multimedia content such",
+        "response_start": "Sure, I can help you with that! Based on the given passages, here's a brief answer to your question:\n\nThe weighted average method of inventory costing assigns an average cost to each piece of inventory when it is sold. The cost of goods ava",
         "judge_flagged": [
-          "Based on the provided passages, the main differences between SMS (Short Message Service) and MMS (Multimedia Messaging Service) are:",
-          "Message size: MMS messages can have a larger size limit of up to 300 KB, while SMS messages are limited to 160 characters or less."
-        ]
-      },
-      {
-        "ragtruth_id": "16506",
-        "label_types": [],
-        "response_start": "You may not be getting a toned body despite exercising every day because your body fat percentage might still be too high. According to the passages, being \"toned\" or \"defined\" involves having muscle and a low enough body fat percentage for",
-        "judge_flagged": [
-          "You may not be getting a toned body despite exercising every day because your body fat percentage might still be too high.",
-          "According to the passages, being \"toned\" or \"defined\" involves having muscle and a low enough body fat percentage for this muscle to be visible."
-        ]
-      },
-      {
-        "ragtruth_id": "16937",
-        "label_types": [],
-        "response_start": "Sure! Here's my answer based on the given passages:\n\nWhen you breathe in, the diaphragm contracts and pulls downwards, increasing the volume of the chest cavity. This lowers the pressure inside the chest, allowing air to enter the lungs. Th",
-        "judge_flagged": [
-          "Here's my answer based on the given passages:",
-          "This lowers the pressure inside the chest, allowing air to enter the lungs."
+          "Sure, I can help you with that!",
+          "Based on the given passages, here's a brief answer to your question:"
         ]
       }
     ]
@@ -147,5 +156,2107 @@
     "Labels are at span level; this experiment reduces them to one label per response.",
     "One run. The judge is a language model and its verdicts can change between runs.",
     "The judge prompt was revised once after a first held-out result; a second revision was not attempted."
+  ],
+  "predictions": [
+    {
+      "ragtruth_id": "16511",
+      "source_id": "12243",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17758",
+      "source_id": "12455",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16666",
+      "source_id": "12269",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16507",
+      "source_id": "12243",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17057",
+      "source_id": "12334",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13534",
+      "source_id": "15175",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13492",
+      "source_id": "15168",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17061",
+      "source_id": "12335",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16797",
+      "source_id": "12291",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13493",
+      "source_id": "15168",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12622",
+      "source_id": "14421",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16457",
+      "source_id": "12234",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14748",
+      "source_id": "15379",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13211",
+      "source_id": "15120",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12604",
+      "source_id": "14418",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17285",
+      "source_id": "12372",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12240",
+      "source_id": "14357",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15735",
+      "source_id": "15543",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17759",
+      "source_id": "12455",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13312",
+      "source_id": "15138",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12066",
+      "source_id": "14327",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17236",
+      "source_id": "12364",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12438",
+      "source_id": "14391",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12346",
+      "source_id": "14375",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12220",
+      "source_id": "14353",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17754",
+      "source_id": "12455",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14212",
+      "source_id": "15288",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12182",
+      "source_id": "14347",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16665",
+      "source_id": "12269",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14890",
+      "source_id": "15402",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16360",
+      "source_id": "12218",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13716",
+      "source_id": "15206",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17116",
+      "source_id": "12344",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14130",
+      "source_id": "15275",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14703",
+      "source_id": "15371",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16932",
+      "source_id": "12314",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12014",
+      "source_id": "14318",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12552",
+      "source_id": "14410",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16633",
+      "source_id": "12264",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14471",
+      "source_id": "15332",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15782",
+      "source_id": "15551",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12525",
+      "source_id": "14405",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14297",
+      "source_id": "15302",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14803",
+      "source_id": "15388",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14057",
+      "source_id": "15262",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17062",
+      "source_id": "12335",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14689",
+      "source_id": "15369",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17255",
+      "source_id": "12367",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12446",
+      "source_id": "14392",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12901",
+      "source_id": "14468",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15774",
+      "source_id": "15550",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17112",
+      "source_id": "12344",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14691",
+      "source_id": "15369",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15711",
+      "source_id": "15539",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12443",
+      "source_id": "14391",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12069",
+      "source_id": "14327",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "11907",
+      "source_id": "14300",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13915",
+      "source_id": "15239",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13911",
+      "source_id": "15238",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12331",
+      "source_id": "14373",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16770",
+      "source_id": "12287",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15648",
+      "source_id": "15529",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15736",
+      "source_id": "15543",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15929",
+      "source_id": "15576",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12221",
+      "source_id": "14353",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14509",
+      "source_id": "15339",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17237",
+      "source_id": "12364",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12707",
+      "source_id": "14435",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15714",
+      "source_id": "15540",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15127",
+      "source_id": "15442",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13160",
+      "source_id": "15112",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13376",
+      "source_id": "15149",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12244",
+      "source_id": "14357",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13310",
+      "source_id": "15138",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13367",
+      "source_id": "15147",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12017",
+      "source_id": "14318",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16851",
+      "source_id": "12300",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13743",
+      "source_id": "15210",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15675",
+      "source_id": "15533",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16637",
+      "source_id": "12264",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17518",
+      "source_id": "12414",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17755",
+      "source_id": "12455",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13106",
+      "source_id": "15103",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15343",
+      "source_id": "15478",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12299",
+      "source_id": "14366",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12015",
+      "source_id": "14318",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17101",
+      "source_id": "12342",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14099",
+      "source_id": "15269",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15751",
+      "source_id": "15546",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14283",
+      "source_id": "15300",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12602",
+      "source_id": "14418",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15179",
+      "source_id": "15450",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14504",
+      "source_id": "15338",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17566",
+      "source_id": "12422",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14007",
+      "source_id": "15254",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17117",
+      "source_id": "12344",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12690",
+      "source_id": "14433",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15552",
+      "source_id": "15513",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15689",
+      "source_id": "15535",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12442",
+      "source_id": "14391",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17053",
+      "source_id": "12334",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14858",
+      "source_id": "15397",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13561",
+      "source_id": "15180",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12344",
+      "source_id": "14375",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13718",
+      "source_id": "15206",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13912",
+      "source_id": "15238",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12845",
+      "source_id": "14458",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17055",
+      "source_id": "12334",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16896",
+      "source_id": "12308",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16146",
+      "source_id": "12182",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15775",
+      "source_id": "15550",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14705",
+      "source_id": "15371",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13292",
+      "source_id": "15135",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16420",
+      "source_id": "12228",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12022",
+      "source_id": "14319",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12842",
+      "source_id": "14458",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12620",
+      "source_id": "14421",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13717",
+      "source_id": "15206",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16061",
+      "source_id": "12167",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14743",
+      "source_id": "15378",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14847",
+      "source_id": "15395",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17102",
+      "source_id": "12342",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16848",
+      "source_id": "12300",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12107",
+      "source_id": "14334",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12460",
+      "source_id": "14394",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12900",
+      "source_id": "14468",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13943",
+      "source_id": "15243",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13135",
+      "source_id": "15108",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17232",
+      "source_id": "12364",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17058",
+      "source_id": "12335",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14750",
+      "source_id": "15379",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13365",
+      "source_id": "15147",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15905",
+      "source_id": "15572",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13261",
+      "source_id": "15130",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13562",
+      "source_id": "15180",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16907",
+      "source_id": "12309",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12228",
+      "source_id": "14355",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12262",
+      "source_id": "14360",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12840",
+      "source_id": "14458",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14693",
+      "source_id": "15369",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14817",
+      "source_id": "15390",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13104",
+      "source_id": "15103",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16883",
+      "source_id": "12305",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14742",
+      "source_id": "15378",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13490",
+      "source_id": "15168",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17567",
+      "source_id": "12422",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14765",
+      "source_id": "15381",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14053",
+      "source_id": "15262",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12439",
+      "source_id": "14391",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14701",
+      "source_id": "15371",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17280",
+      "source_id": "12372",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14688",
+      "source_id": "15369",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12444",
+      "source_id": "14392",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16120",
+      "source_id": "12177",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12605",
+      "source_id": "14418",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14802",
+      "source_id": "15388",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12472",
+      "source_id": "14396",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16892",
+      "source_id": "12307",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13039",
+      "source_id": "15092",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16150",
+      "source_id": "12182",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13108",
+      "source_id": "15103",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15482",
+      "source_id": "15501",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16688",
+      "source_id": "12273",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12517",
+      "source_id": "14404",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15624",
+      "source_id": "15525",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16901",
+      "source_id": "12308",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14470",
+      "source_id": "15332",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12702",
+      "source_id": "14435",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15195",
+      "source_id": "15453",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13563",
+      "source_id": "15180",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15903",
+      "source_id": "15572",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14746",
+      "source_id": "15378",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12231",
+      "source_id": "14355",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16634",
+      "source_id": "12264",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12134",
+      "source_id": "14339",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16937",
+      "source_id": "12314",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12334",
+      "source_id": "14373",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12105",
+      "source_id": "14334",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14324",
+      "source_id": "15308",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13132",
+      "source_id": "15107",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13072",
+      "source_id": "15097",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17571",
+      "source_id": "12423",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15275",
+      "source_id": "15466",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17250",
+      "source_id": "12367",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13133",
+      "source_id": "15107",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15726",
+      "source_id": "15542",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14713",
+      "source_id": "15373",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14286",
+      "source_id": "15301",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13260",
+      "source_id": "15130",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14353",
+      "source_id": "15313",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12556",
+      "source_id": "14410",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15463",
+      "source_id": "15498",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12219",
+      "source_id": "14353",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17394",
+      "source_id": "12391",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17197",
+      "source_id": "12358",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14208",
+      "source_id": "15288",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16771",
+      "source_id": "12287",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17252",
+      "source_id": "12367",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14760",
+      "source_id": "15381",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14753",
+      "source_id": "15379",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16118",
+      "source_id": "12177",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13208",
+      "source_id": "15120",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17199",
+      "source_id": "12358",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12765",
+      "source_id": "14445",
+      "label": 1,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12018",
+      "source_id": "14319",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15628",
+      "source_id": "15525",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13157",
+      "source_id": "15111",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13744",
+      "source_id": "15210",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14006",
+      "source_id": "15254",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15779",
+      "source_id": "15550",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16798",
+      "source_id": "12291",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12133",
+      "source_id": "14339",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16773",
+      "source_id": "12287",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13210",
+      "source_id": "15120",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15930",
+      "source_id": "15577",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14376",
+      "source_id": "15317",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14512",
+      "source_id": "15339",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17253",
+      "source_id": "12367",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12263",
+      "source_id": "14360",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13464",
+      "source_id": "15164",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12445",
+      "source_id": "14392",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14009",
+      "source_id": "15254",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13366",
+      "source_id": "15147",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14996",
+      "source_id": "15420",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14355",
+      "source_id": "15313",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14700",
+      "source_id": "15371",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17063",
+      "source_id": "12335",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14704",
+      "source_id": "15371",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17056",
+      "source_id": "12334",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12020",
+      "source_id": "14319",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14197",
+      "source_id": "15286",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13444",
+      "source_id": "15160",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15784",
+      "source_id": "15551",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15129",
+      "source_id": "15442",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16468",
+      "source_id": "12236",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14716",
+      "source_id": "15373",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15969",
+      "source_id": "15583",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16116",
+      "source_id": "12177",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14211",
+      "source_id": "15288",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12218",
+      "source_id": "14353",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15102",
+      "source_id": "15438",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13338",
+      "source_id": "15143",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15901",
+      "source_id": "15572",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16667",
+      "source_id": "12269",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14998",
+      "source_id": "15420",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14052",
+      "source_id": "15262",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14466",
+      "source_id": "15332",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15688",
+      "source_id": "15535",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12132",
+      "source_id": "14339",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12441",
+      "source_id": "14391",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13428",
+      "source_id": "15158",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13441",
+      "source_id": "15160",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12242",
+      "source_id": "14357",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14196",
+      "source_id": "15286",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12229",
+      "source_id": "14355",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13910",
+      "source_id": "15238",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "17397",
+      "source_id": "12391",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14291",
+      "source_id": "15301",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14513",
+      "source_id": "15339",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15935",
+      "source_id": "15577",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13560",
+      "source_id": "15180",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17282",
+      "source_id": "12372",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15970",
+      "source_id": "15583",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12016",
+      "source_id": "14318",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17283",
+      "source_id": "12372",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12233",
+      "source_id": "14355",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16456",
+      "source_id": "12234",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16636",
+      "source_id": "12264",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15684",
+      "source_id": "15535",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14773",
+      "source_id": "15383",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "15198",
+      "source_id": "15454",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17516",
+      "source_id": "12414",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17059",
+      "source_id": "12335",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14056",
+      "source_id": "15262",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13942",
+      "source_id": "15243",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14095",
+      "source_id": "15269",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14398",
+      "source_id": "15320",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "17517",
+      "source_id": "12414",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14327",
+      "source_id": "15308",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14325",
+      "source_id": "15308",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "15927",
+      "source_id": "15576",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13309",
+      "source_id": "15138",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16894",
+      "source_id": "12307",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16933",
+      "source_id": "12314",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12023",
+      "source_id": "14319",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13041",
+      "source_id": "15092",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12342",
+      "source_id": "14375",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14290",
+      "source_id": "15301",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14280",
+      "source_id": "15300",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16152",
+      "source_id": "12183",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "16799",
+      "source_id": "12291",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14819",
+      "source_id": "15390",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "13291",
+      "source_id": "15135",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "12449",
+      "source_id": "14392",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12763",
+      "source_id": "14445",
+      "label": 0,
+      "llm_judge": 0,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "14690",
+      "source_id": "15369",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "12527",
+      "source_id": "14405",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "13430",
+      "source_id": "15158",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 0
+    },
+    {
+      "ragtruth_id": "16157",
+      "source_id": "12183",
+      "label": 0,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    },
+    {
+      "ragtruth_id": "14764",
+      "source_id": "15381",
+      "label": 1,
+      "llm_judge": 1,
+      "overlap_baseline": 1
+    }
   ]
 }

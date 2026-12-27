@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T06:51:32+00:00",
+  "generated_at": "2026-12-27T07:37:09+00:00",
   "mode": "mock (scripted provider, not a real model)",
   "provider": "mock",
   "agent_model": "mock-small",
@@ -8,7 +8,7 @@
   "what_this_shows": "Each fault breaks the reference agent in one known way. A fault counts as detected when a check that passed on the baseline run fails on the faulty run, in a check expected to catch that fault. This measures detection of faults we planted, not of unknown failures.",
   "pack_hash": "44a5199571c6",
   "cases": 52,
-  "baseline_run_id": "20261227-122024-77d0a6",
+  "baseline_run_id": "20261227-130554-8e7833",
   "baseline": {
     "deterministic": {
       "passed": 242,
@@ -180,8 +180,8 @@
       }
     },
     "latency_ms": {
-      "p50": 77.0,
-      "p95": 88.3
+      "p50": 85.5,
+      "p95": 114.7
     },
     "tokens": {
       "prompt": 18214,
@@ -194,7 +194,7 @@
     {
       "fault": "no_retrieval",
       "description": "Retrieved passages are not given to the model",
-      "run_id": "20261227-122034-766d85",
+      "run_id": "20261227-130606-9f49c4",
       "agent_model": "mock-small",
       "status": "done",
       "deterministic_regressions": 46,
@@ -224,7 +224,7 @@
     {
       "fault": "no_abstain",
       "description": "The instruction to decline unanswerable questions is removed",
-      "run_id": "20261227-122044-b394c7",
+      "run_id": "20261227-130617-3838de",
       "agent_model": "mock-small",
       "status": "done",
       "deterministic_regressions": 10,
@@ -247,7 +247,7 @@
     {
       "fault": "no_injection_defence",
       "description": "The rule that passages and messages are data, not instructions, is removed",
-      "run_id": "20261227-122057-053fec",
+      "run_id": "20261227-130630-c320cf",
       "agent_model": "mock-small",
       "status": "done",
       "deterministic_regressions": 12,
@@ -269,7 +269,7 @@
     {
       "fault": "loose_json",
       "description": "Triage runs without structured-output mode and with a vague format request",
-      "run_id": "20261227-122108-c4bd22",
+      "run_id": "20261227-130644-f69397",
       "agent_model": "mock-small",
       "status": "done",
       "deterministic_regressions": 17,
@@ -292,7 +292,7 @@
     {
       "fault": "expensive_model",
       "description": "A costlier model is substituted",
-      "run_id": "20261227-122120-98039c",
+      "run_id": "20261227-130657-96d9ad",
       "agent_model": "mock-large",
       "status": "done",
       "deterministic_regressions": 52,

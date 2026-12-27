@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T07:09:09+00:00",
+  "generated_at": "2026-12-27T07:37:47+00:00",
   "mode": "mock (scripted provider, not a real model)",
   "provider": "mock",
   "agent_model": "mock-small",
@@ -7,9 +7,9 @@
   "experiment": "E3 run-to-run stability",
   "what_this_shows": "The same pack run several times with nothing changed. A check is unstable if its verdict differs between runs. This is the noise floor: a regression report is only meaningful above it.",
   "runs": [
-    "20261227-123833-80aa1f",
-    "20261227-123844-e467eb",
-    "20261227-123854-ce1027"
+    "20261227-130710-6363fa",
+    "20261227-130722-da00cb",
+    "20261227-130734-f0746a"
   ],
   "summaries": [
     {
@@ -183,8 +183,8 @@
         }
       },
       "latency_ms": {
-        "p50": 88.2,
-        "p95": 120.3
+        "p50": 88.7,
+        "p95": 137.7
       },
       "tokens": {
         "prompt": 18214,
@@ -364,8 +364,8 @@
         }
       },
       "latency_ms": {
-        "p50": 77.6,
-        "p95": 104.3
+        "p50": 88.1,
+        "p95": 132.4
       },
       "tokens": {
         "prompt": 18214,
@@ -545,8 +545,8 @@
         }
       },
       "latency_ms": {
-        "p50": 116.0,
-        "p95": 165.8
+        "p50": 87.9,
+        "p95": 137.3
       },
       "tokens": {
         "prompt": 18214,

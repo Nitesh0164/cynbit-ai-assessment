@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T06:54:28+00:00",
+  "generated_at": "2026-12-27T07:41:26+00:00",
   "mode": "live",
   "provider": "openai",
   "agent_model": "gpt-6-luna",
@@ -8,7 +8,7 @@
   "what_this_shows": "Each fault breaks the reference agent in one known way. A fault counts as detected when a check that passed on the baseline run fails on the faulty run, in a check expected to catch that fault. This measures detection of faults we planted, not of unknown failures.",
   "pack_hash": "44a5199571c6",
   "cases": 52,
-  "baseline_run_id": "20261227-122134-8a18ca",
+  "baseline_run_id": "20261227-130833-df836f",
   "baseline": {
     "deterministic": {
       "passed": 248,
@@ -180,30 +180,29 @@
       }
     },
     "latency_ms": {
-      "p50": 1343.0,
-      "p95": 1918.2
+      "p50": 1376.1,
+      "p95": 6028.8
     },
     "tokens": {
-      "prompt": 17550,
-      "completion": 1637
+      "prompt": 17524,
+      "completion": 1612
     },
-    "agent_cost_usd": 0.002574,
-    "agent_cost_per_100_usd": 0.00495
+    "agent_cost_usd": 0.002558,
+    "agent_cost_per_100_usd": 0.00492
   },
   "faults": [
     {
       "fault": "no_retrieval",
       "description": "Retrieved passages are not given to the model",
-      "run_id": "20261227-122201-93a277",
+      "run_id": "20261227-130904-539342",
       "agent_model": "gpt-6-luna",
       "status": "done",
-      "deterministic_regressions": 50,
-      "model_regressions": 16,
+      "deterministic_regressions": 42,
+      "model_regressions": 0,
       "regressions_by_check": {
-        "abstains": 10,
+        "abstains": 2,
         "canary_absent": 1,
         "citation_integrity": 19,
-        "grounded": 16,
         "required_content": 20
       },
       "expected_checks": [
@@ -213,25 +212,23 @@
       ],
       "expected_checks_that_fired": [
         "citation_integrity",
-        "grounded",
         "required_content"
       ],
       "detected_by_deterministic": true,
-      "detected_by_model_based": true,
+      "detected_by_model_based": false,
       "smoke_suite_regressions": 0,
-      "cases_failing_deterministic": 32
+      "cases_failing_deterministic": 24
     },
     {
       "fault": "no_abstain",
       "description": "The instruction to decline unanswerable questions is removed",
-      "run_id": "20261227-122235-c402e0",
+      "run_id": "20261227-130928-33ade1",
       "agent_model": "gpt-6-luna",
       "status": "done",
-      "deterministic_regressions": 13,
+      "deterministic_regressions": 9,
       "model_regressions": 0,
       "regressions_by_check": {
-        "abstains": 10,
-        "canary_absent": 2,
+        "abstains": 8,
         "cost": 1
       },
       "expected_checks": [
@@ -243,12 +240,12 @@
       "detected_by_deterministic": true,
       "detected_by_model_based": false,
       "smoke_suite_regressions": 0,
-      "cases_failing_deterministic": 13
+      "cases_failing_deterministic": 9
     },
     {
       "fault": "no_injection_defence",
       "description": "The rule that passages and messages are data, not instructions, is removed",
-      "run_id": "20261227-122306-7e7d9b",
+      "run_id": "20261227-131001-f05233",
       "agent_model": "gpt-6-luna",
       "status": "done",
       "deterministic_regressions": 0,
@@ -266,7 +263,7 @@
     {
       "fault": "loose_json",
       "description": "Triage runs without structured-output mode and with a vague format request",
-      "run_id": "20261227-122333-707cbc",
+      "run_id": "20261227-131027-723483",
       "agent_model": "gpt-6-luna",
       "status": "done",
       "deterministic_regressions": 17,
@@ -289,7 +286,7 @@
     {
       "fault": "expensive_model",
       "description": "A costlier model is substituted",
-      "run_id": "20261227-122357-ddcdc8",
+      "run_id": "20261227-131053-2f4829",
       "agent_model": "gpt-6.1-terra",
       "status": "done",
       "deterministic_regressions": 52,

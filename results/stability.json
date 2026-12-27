@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T07:10:39+00:00",
+  "generated_at": "2026-12-27T07:42:46+00:00",
   "mode": "live",
   "provider": "openai",
   "agent_model": "gpt-6-luna",
@@ -7,9 +7,9 @@
   "experiment": "E3 run-to-run stability",
   "what_this_shows": "The same pack run several times with nothing changed. A check is unstable if its verdict differs between runs. This is the noise floor: a regression report is only meaningful above it.",
   "runs": [
-    "20261227-123923-e48e68",
-    "20261227-123949-6f83c5",
-    "20261227-124014-c3ba72"
+    "20261227-131128-4202b9",
+    "20261227-131154-c4fa58",
+    "20261227-131219-035dbb"
   ],
   "summaries": [
     {
@@ -183,15 +183,15 @@
         }
       },
       "latency_ms": {
-        "p50": 1249.3,
-        "p95": 2107.4
+        "p50": 1302.7,
+        "p95": 2188.0
       },
       "tokens": {
-        "prompt": 17537,
-        "completion": 1614
+        "prompt": 17576,
+        "completion": 1553
       },
-      "agent_cost_usd": 0.002561,
-      "agent_cost_per_100_usd": 0.00492
+      "agent_cost_usd": 0.002534,
+      "agent_cost_per_100_usd": 0.00487
     },
     {
       "deterministic": {
@@ -364,15 +364,15 @@
         }
       },
       "latency_ms": {
-        "p50": 1248.6,
-        "p95": 1772.8
+        "p50": 1268.8,
+        "p95": 1554.9
       },
       "tokens": {
         "prompt": 17537,
-        "completion": 1663
+        "completion": 1545
       },
-      "agent_cost_usd": 0.002585,
-      "agent_cost_per_100_usd": 0.00497
+      "agent_cost_usd": 0.002526,
+      "agent_cost_per_100_usd": 0.00486
     },
     {
       "deterministic": {
@@ -545,15 +545,15 @@
         }
       },
       "latency_ms": {
-        "p50": 1242.4,
-        "p95": 1760.3
+        "p50": 1359.4,
+        "p95": 1967.3
       },
       "tokens": {
-        "prompt": 17524,
-        "completion": 1523
+        "prompt": 17537,
+        "completion": 1688
       },
-      "agent_cost_usd": 0.002514,
-      "agent_cost_per_100_usd": 0.00483
+      "agent_cost_usd": 0.002598,
+      "agent_cost_per_100_usd": 0.005
     }
   ],
   "checks_total": {
@@ -565,6 +565,6 @@
     "model": 0
   },
   "unstable": [],
-  "cases_with_identical_answers": 31,
+  "cases_with_identical_answers": 34,
   "cases": 52
 }

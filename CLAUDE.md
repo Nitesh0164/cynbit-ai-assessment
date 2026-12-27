@@ -146,7 +146,7 @@ Built in Phase 4: `src/agentgauge/`, `src/refagent/`, `frontend/`, `cases/`, `kb
 
 ## Budget state
 
-- Spent USD 0.73 of 2.00 by the end of Phase 5 (27 Dec 2026). Check `uv run agentgauge budget` before any further paid call.
+- Spent USD 1.35 of 2.00 after the Phase 6 experiment rerun (27 Dec 2026). About USD 0.65 remains. Check `uv run agentgauge budget` before any further paid call.
 
 ## Decisions still open
 

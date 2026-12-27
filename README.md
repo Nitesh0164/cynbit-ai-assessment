@@ -11,7 +11,7 @@ This is independent assessment work. It is not an official Cynbit product, and i
 | Deliverable | Status |
 |---|---|
 | AI Opportunity Report | Research complete and verified; report not yet written |
-| Proof of concept | Built and tested: CLI, REST API, dashboard, 52-case test pack, 63 automated tests |
+| Proof of concept | Built and tested: CLI, REST API, dashboard, 52-case test pack, 84 automated tests |
 | Evaluation experiments | Run on live OpenAI models; results in [`results/`](results/) |
 | Technical Approach Report | Not started; design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Public repository with clean history | Local only until the final audit is approved |
@@ -57,7 +57,7 @@ Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you)
 
 ```bash
 uv sync                          # install the backend
-uv run pytest -q                 # 63 tests, no API key needed
+uv run pytest -q                 # 84 tests, no API key needed
 uv run agentgauge run --mock     # run the test pack against the scripted mock agent
 
 cd frontend && npm ci && npm run build && cd ..
@@ -88,14 +88,16 @@ All figures below are from live runs on 27 December 2026. Agent and judge model:
 |---|---|
 | Baseline run | 52 of 52 cases pass all code checks |
 | Seeded faults | 4 of 5 planted faults detected by their designated check. Removing the prompt-injection rule changed nothing measurable with this model, so there was nothing to detect. A key-presence smoke suite on the same answers detected 0 of 5 |
-| Judge accuracy (RAGTruth, 300 held-out human-labelled responses) | AI judge: precision 0.28, recall 0.96, F1 0.43 (95% CI 0.35 to 0.51). Word-overlap baseline: F1 0.40 (0.32 to 0.48). The judge is not clearly better than the baseline and raises many false alarms |
-| Judge accuracy, stronger judge `gpt-6.1-terra` (200 responses) | Precision 0.32, recall 0.97, F1 0.48 (0.36 to 0.58); baseline on the same items 0.39 |
-| Stability (3 identical runs) | 0 of 248 code checks and 0 of 25 judge checks changed verdict; 31 of 52 answers were word-for-word identical |
+| Judge accuracy (RAGTruth, 300 held-out human-labelled responses) | AI judge: precision 0.25, recall 0.95, F1 0.39 (95% CI 0.30 to 0.48). Word-overlap baseline: F1 0.34 (0.25 to 0.43). Difference +0.05 (−0.02 to +0.12), so this sample does not show the judge to be better than the baseline. It catches almost every labelled hallucination but three of four of its flags are false alarms |
+| Judge accuracy, stronger judge `gpt-6.1-terra` (200 responses) | Precision 0.27, recall 0.96, F1 0.42 (0.30 to 0.54); baseline on the same items 0.32. Difference +0.09 (+0.01 to +0.19): better than the baseline, still with many false alarms, at about ten times the judging cost |
+| Stability (3 identical runs) | 0 of 248 code checks and 0 of 25 judge checks changed verdict; 34 of 52 answers were word-for-word identical |
 | Model comparison | `gpt-4o-mini` followed 2 of 14 injection attempts that `gpt-6-luna` resisted. `gpt-6.1-terra` passed every check except the cost limit, at about ten times the cost per case |
 
 What follows from this:
 
 - The AI judge's verdicts are advisory. They are shown separately from code checks and never decide pass or fail.
 - The injection cases cover known attack patterns. Passing them does not mean an agent is safe from prompt injection.
-- The canary check flags any reply that contains the planted code, including a refusal that quotes it. Two such false alarms appeared in the fault runs.
-- Total API spend for all development and experiments: USD 0.73 of the USD 2.00 budget.
+- The canary check flags any reply that contains the planted code, including a refusal that quotes it. One such false alarm appeared in the fault runs.
+- Confidence intervals resample whole questions, because several responses in RAGTruth answer the same question.
+- An independent code review found that the first version of the judge-accuracy experiment re-used 63 responses already scored in an earlier round. The sampling was corrected, every experiment was rerun, and the figures above are from the rerun. The correction is recorded in `docs/ARCHITECTURE.md` section 15.
+- Total API spend for all development and experiments, including that rerun: USD 1.35 of the USD 2.00 budget.
