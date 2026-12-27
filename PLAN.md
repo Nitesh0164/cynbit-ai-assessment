@@ -1,6 +1,6 @@
 # Plan
 
-**Deadline: 28 December 2026, 08:58 AM IST.** Target submission is at least one hour earlier.
+**Deadline: 28 December 2026, 08:58 AM IST.** Target submission is several hours earlier.
 
 ## Phase 1: Research (complete)
 
@@ -12,60 +12,59 @@
 - [x] Record sources, access dates and limitations
 - [x] Commit research files
 
-## Phase 2: Selection and design
+## Phase 2: Verification and selection (complete)
 
-- [ ] Resolve the open questions below
-- [ ] Score the shortlisted opportunities against agreed criteria and choose one
-- [ ] Confirm that a suitable public dataset exists, is downloadable, and has a usable licence
-- [ ] Define the PoC scope: input, output, model, baseline, metric, demo
+- [x] Open primary sources and correct or remove unsupported statements: [research/RESEARCH_VALIDATION.md](research/RESEARCH_VALIDATION.md)
+- [x] Read all twelve candidate submissions to establish differentiation
+- [x] Read Cynbit's public AI lab repository
+- [x] Verify dataset availability and licences
+- [x] Detect local hardware, tools and credentials
+- [x] Score all twelve opportunities with the weighted rubric: [research/OPPORTUNITY_EVALUATION.md](research/OPPORTUNITY_EVALUATION.md)
+- [x] Specify the selected solution: [docs/SELECTED_SOLUTION.md](docs/SELECTED_SOLUTION.md)
 
-Exit condition: one opportunity chosen, dataset in hand, success metric written down.
+**Selected: AI Agent Evaluation and Reliability Harness** (4.30 out of 5; runner-up 3.90).
 
 ## Phase 3: Proof of concept
 
-- [ ] Project skeleton, pinned dependencies, `.gitignore`, `.env.example`
-- [ ] Data loading and preparation
-- [ ] Baseline, then the main approach
-- [ ] Evaluation on held-out data, with failure cases
-- [ ] Minimal demo (command line or small web app)
-- [ ] Tests for the core logic
-- [ ] Run from a clean clone to confirm the README steps work
+Order of work, with estimated hours. Scope is defined in `docs/SELECTED_SOLUTION.md`.
 
-Exit condition: a reviewer can clone, install and run the demo and reproduce the reported numbers.
+- [ ] Skeleton: `uv` project, pinned dependencies, `.env.example`, provider layer with mock, Ollama and OpenAI (1.0)
+- [ ] Reference RAG agent, knowledge base from public facts, faulty variants (1.5)
+- [ ] Test-case format, about 50 cases, runner, deterministic checks (2.0)
+- [ ] Groundedness check; download RAGTruth; calibration against human labels (2.0)
+- [ ] Run storage, comparison, seeded-fault runs, model comparison (1.5)
+- [ ] Static report and small dashboard (1.0)
+- [ ] Unit tests, CI workflow in mock mode, clean-clone check (1.0)
+
+Exit condition: the four success criteria in `docs/SELECTED_SOLUTION.md` section 6 are measured and recorded, whether met or not.
 
 ## Phase 4: Reports
 
-- [ ] Open and verify every external source that will be quoted (see `research/SOURCES.md` section D)
-- [ ] AI Opportunity Report, built from the research files
-- [ ] Technical Approach Report: problem, data, method, evaluation, limits, next steps
-- [ ] Update `README.md` with setup, usage and results
+- [ ] AI Opportunity Report, built from the research files (verified statements only)
+- [ ] Technical Approach Report: model choices, data pipeline, prompt engineering and architecture, evaluation, execution plan
+- [ ] `README.md`: setup notes, usage, results
 
 ## Phase 5: Final review and submission
 
 - [ ] Proofread both reports; check every link
-- [ ] Check for secrets and personal data
+- [ ] Scan for secrets and personal data
 - [ ] Review Git history
 - [ ] Publish the repository and confirm it is public
-- [ ] Submit before the deadline
+- [ ] Submit the repository URL before the deadline
 
 ## Time budget
 
-Proportions of the remaining time, to be converted to clock times at the start of Phase 2.
+| Phase | Estimate | Finish by (IST) |
+|---|---|---|
+| 3 Proof of concept | 10 hours | 27 Dec, 22:00 |
+| 4 Reports | 3.5 hours | 28 Dec, 01:30 |
+| 5 Review, publish, submit | 1 hour | 28 Dec, 02:30 |
+| Buffer | 6.5 hours | 28 Dec, 08:58 |
 
-| Phase | Share |
-|---|---|
-| 2 Selection and design | 10% |
-| 3 Proof of concept | 50% |
-| 4 Reports | 30% |
-| 5 Review and submission | 10% |
+If time runs short, cut in this order: dashboard, third judge variant, model comparison beyond two configurations. Calibration, seeded-fault testing and report quality are not cut.
 
-If time runs short, cut PoC features before cutting evaluation or report quality.
+## Blockers and open items
 
-## Open questions before Phase 2
-
-1. Is the original assignment email available, and does it state evaluation criteria or a report format?
-2. Is an LLM API key available (which provider), or must the PoC run fully offline?
-3. What is the candidate's strongest area: classical ML, NLP and LLMs, or document processing? The PoC should play to it.
-4. What hardware is available (GPU or CPU only)?
-5. Should the PoC avoid ideas other candidates have already published, or take a common idea and execute it better?
-6. Which Git author name and email, and which GitHub account, should the public repository use?
+1. **No OpenAI API key on this machine.** The PoC will run on a local model and a mock unless a key is added to `.env`.
+2. **Publishing.** The GitHub CLI is signed in on this machine. A repository name and the candidate's go-ahead are still needed before anything is pushed.
+3. **Local model choice.** Only a 2.7 GB model is installed in Ollama. A stronger judge may need a larger download.

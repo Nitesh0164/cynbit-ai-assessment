@@ -1,0 +1,20 @@
+# Data: downloaded, never committed (see docs/POC_DESIGN.md for how to fetch it)
+data/raw/
+data/processed/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and local settings
+.env
+.claude/settings.local.json
+
+# Model artefacts and OS files
+models/
+*.pkl
+*.joblib
+.DS_Store
+Thumbs.db

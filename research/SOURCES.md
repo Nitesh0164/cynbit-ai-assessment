@@ -82,15 +82,78 @@ These are independent projects by third parties, not Cynbit publications. They a
 | S47 | https://theses.liacs.nl/pdf/2024-2025-TseDDaniel.pdf | Leiden University thesis on AI feedback for Python student projects |
 | S48 | https://sourceforge.net/software/ai-code-review/integrates-with-github-student-developer-pack/ | Listing of code-quality tools (CodeScene, DeepSource) |
 
-Datasets and tools named in `AI_OPPORTUNITIES.md` as PoC candidates (OULAD, KDD Cup 2015, IR-Plag, ASSISTments, EdNet, SROIE, FUNSD, CORD, SemEval-2020 Task 9, UCI credit default, Ragas, promptfoo, DeepEval, MOSS, JPlag) are named from general knowledge. They were **not researched** in Phase 1 and have no source entry. Their availability and licences must be confirmed in Phase 2.
+Datasets and tools named in `AI_OPPORTUNITIES.md` as PoC candidates (OULAD, KDD Cup 2015, IR-Plag, ASSISTments, EdNet, SROIE, FUNSD, CORD, SemEval-2020 Task 9, UCI credit default, Ragas, promptfoo, DeepEval, MOSS, JPlag) are named from general knowledge. They were **not researched** in Phase 1 and had no source entry in Phase 1. Those that matter were checked in Phase 2; see section E.
+
+## E. Phase 2 verification (27 December 2026)
+
+### Status changes to earlier entries
+
+| ID | New status |
+|---|---|
+| S29 to S35 | **Read** (README and file listing) |
+| S36 | **Read** (abstract and full text). Confirmed. |
+| S39, S40 | **Read** (abstract). S39 confirmed; one S40 statement corrected. |
+| S37 | **Blocked** (HTTP 403). Figures removed from the research. |
+| S38 | **Blocked** (file exceeds the fetch size limit). Figures removed. |
+| S41, S42, S43, S44 | Still search summary. Remaining uses are marked "unverified". |
+| S45 | Superseded by S88. |
+| S46, S47, S48 | No longer used. |
+
+### New sources (all Read unless noted)
+
+| ID | URL | Used for |
+|---|---|---|
+| S49 | https://archive.ics.uci.edu/dataset/349 | OULAD licence: CC BY 4.0 |
+| S50 | https://archive.ics.uci.edu/static/public/349/open+university+learning+analytics+dataset.zip | The OULAD data, downloaded and inspected. 46,748,244 bytes, SHA-256 `f2ed1902616c1fe8d2824d872c0b7d2d72be435bf0124d077044fe4be2c6d3e4`. |
+| S51 | https://www.nature.com/articles/sdata2017171 | **Blocked** (HTTP 503 twice). OULAD paper. Not relied on. |
+| S52 | https://research.stem.open.ac.uk/ouanalyse/open-dataset-more/ | OULAD licence statement by the Open University |
+| S53 | https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE | SROIE mirror, licence tag only |
+| S54 | https://github.com/Cynbit-Technologies/bitelevate-ai-lab | SupportPulse AI. README, tests and service code read from a clone at commit `4b8769f`. Nothing was executed. |
+| S55 | https://github.com/Cynbit-Technologies/bitelevate-uiux-lab | UI/UX lab repository |
+| S56 | https://cynbit.in/blog/best-automation-tools-2026 , https://cynbit.in/blog/small-business-ai-automation , https://cynbit.in/blog/future-ai-customer-support | Cynbit's own description of its AI tooling and use cases |
+| S57 | https://cynbit.in/privacy | Named processors; no retention period |
+| S58 | https://cynbit.in/case-studies/ with slugs `evento-ticketing-scalability`, `marketing-addict-ai-optimization`, `cloudy-tales-collaboration`, `urban-wardrobe-ar-integration`, `healthcare-cloud-migration`, `fintech-payments-evolution`, `fashion-headless-commerce`, `retail-seo-growth` | Remaining eight case studies |
+| S59 | https://github.com/MayurLochkar/Cynbit-assessment-AIML , https://github.com/rajatmurhe/CYNBIT , https://github.com/nimendragiri-lgtm/Cynbit_technologies_assessment | Three further candidate submissions |
+| S60 | https://github.com/promptfoo/promptfoo , https://www.promptfoo.dev/docs/intro/ , https://www.promptfoo.dev/docs/configuration/expected-outputs/ , https://www.promptfoo.dev/pricing/ | promptfoo capabilities, licence, ownership |
+| S61 | https://github.com/explodinggradients/ragas , https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/ | Ragas; how faithfulness is computed |
+| S62 | https://github.com/confident-ai/deepeval | DeepEval |
+| S63 | https://github.com/openai/evals , https://developers.openai.com/api/docs/guides/evals | OpenAI Evals; shutdown notice |
+| S64 | https://docs.langchain.com/langsmith/evaluation | LangSmith evaluation. Pricing page not located. |
+| S65 | https://github.com/Giskard-AI/giskard | Giskard |
+| S66 | https://arxiv.org/abs/2306.05685 | Zheng et al. (2023), LLM-as-a-judge agreement and biases |
+| S67 | https://arxiv.org/abs/2401.00396 , https://github.com/ParticleMedia/RAGTruth | RAGTruth paper and dataset (MIT) |
+| S68 | https://arxiv.org/abs/2305.11747 , https://github.com/RUCAIBox/HaluEval | HaluEval paper and dataset (MIT) |
+| S69 | https://arxiv.org/abs/2309.15217 | Ragas paper (abstract) |
+| S70 | https://arxiv.org/abs/2302.12173 | Greshake et al. (2023), indirect prompt injection |
+| S71 | https://genai.owasp.org/llmrisk/llm01-prompt-injection/ | OWASP LLM01:2025 Prompt Injection |
+| S72 | https://huggingface.co/datasets/deepset/prompt-injections | Injection dataset (Apache-2.0, 662 rows) |
+| S73 | https://huggingface.co/datasets/rajpurkar/squad_v2 | SQuAD v2 (CC BY-SA 4.0) |
+| S74 | https://huggingface.co/datasets/neural-bridge/rag-dataset-12000 | RAG triples (Apache-2.0) |
+| S75 | https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset | Support dataset (CDLA-Sharing-1.0) |
+| S76 | https://developers.openai.com/api/docs/pricing | OpenAI API prices per million tokens. Lowest text row when read: `gpt-6-luna`, USD 0.10 input and 0.50 output. |
+| S77 | https://developers.openai.com/api/docs/guides/structured-outputs | Structured outputs guarantee and stated limits |
+| S78 | https://huggingface.co/datasets/naver-clova-ix/cord-v2 , https://github.com/clovaai/cord | CORD v2 (CC BY 4.0) |
+| S79 | https://arxiv.org/abs/2103.10213 | SROIE competition paper. The official page https://rrc.cvc.uab.es/?ch=13 was **blocked** by a TLS certificate error. |
+| S80 | https://guillaumejaume.github.io/FUNSD/work | FUNSD terms: non-commercial research only |
+| S81 | https://github.com/rossumai/docile , https://docile.rossum.ai/ | DocILE: gated access |
+| S82 | https://aws.amazon.com/textract/pricing/ , https://cloud.google.com/document-ai/pricing , https://azure.microsoft.com/en-us/pricing/details/ai-document-intelligence/ | Document AI prices. Azure prices did not render. |
+| S83 | https://arxiv.org/abs/2203.09095 , https://zenodo.org/records/6900648 | CodeReviewer paper and dataset (CC BY 4.0, 4.8 GB) |
+| S84 | https://www.coderabbit.ai/pricing | CodeRabbit plans; free reviews on public repositories |
+| S85 | https://docs.github.com/en/copilot/concepts/agents/code-review | Copilot code review surfaces and plans |
+| S86 | https://birdeye.com/pricing/ | Birdeye: prices not published |
+| S87 | https://www.rentok.com/ | RentOk's own user claim |
+| S88 | https://www.crio.do/ , https://trainings.internshala.com/ | Learning models as self-described |
+| S89 | https://www.theforage.com/ | Forage: free job simulations |
+
+Parts of some long pages (S36 full text, S82 Google, S83 full text, S88) were read through an automated summary of the later sections rather than verbatim. Only statements seen verbatim are quoted in the research files.
 
 ## Known limitations
 
-1. **Section D was not opened.** Every figure from S36 to S48 comes from search summaries. Each must be opened and checked before it appears in the final AI Opportunity Report.
+1. **Section D was not opened in Phase 1.** This was addressed in Phase 2: see section E and `RESEARCH_VALIDATION.md`. Items that could not be opened have been removed from the research or marked unverified.
 2. **Registry data is second-hand.** The incorporation date (2 April 2024) and director names come from a search summary of S19 and S21. The director names match the founders listed on the company's own team page (S09), which is direct corroboration for the names but not for the date.
 3. **No independent verification of company claims.** All metrics, client names, testimonials and case-study outcomes are the company's own statements. No client was contacted and no third-party confirmation was found.
 4. **No independent intern or employee reviews were found.** Searches returned no Glassdoor, AmbitionBox, Reddit or LinkedIn accounts of BitElevate.
 5. **Partial coverage of the site.** 8 of 13 case-study detail pages, all blog post bodies, the non-engineering role pages, `/diaries`, and the privacy and cookie policies were not read.
-6. **Competitor coverage is thin.** No search returned usable information on Forage, Podium, Reputation.com or NoBroker. Pricing for AI code review tools conflicts between sources.
-7. **The original assignment brief was not seen.** Requirements in `CLAUDE.md` come from the candidate's description. S29 quotes wording consistent with it.
+6. **Competitor coverage is uneven.** Nothing usable was found on Podium, Reputation.com or NoBroker. Forage and AI code review pricing were resolved in Phase 2.
+7. **The assignment email** was supplied by the candidate as text in Phase 2 and is recorded in `CLAUDE.md`. It states no evaluation criteria and no report template.
 8. **No access to Cynbit internal data** of any kind. Nothing in this research assumes otherwise.

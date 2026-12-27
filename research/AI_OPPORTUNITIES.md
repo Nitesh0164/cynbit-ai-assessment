@@ -2,7 +2,7 @@
 
 Research date: 27 December 2026. Source IDs refer to [SOURCES.md](SOURCES.md). Hypothesis IDs (H1 to H10) refer to [COMPANY_RESEARCH.md](COMPANY_RESEARCH.md) section 6.
 
-**Status: long list only. No final project has been selected.** Selection happens in Phase 2.
+**Status: long list.** The scoring and final selection are in [OPPORTUNITY_EVALUATION.md](OPPORTUNITY_EVALUATION.md). Corrections made after source verification are listed in [RESEARCH_VALIDATION.md](RESEARCH_VALIDATION.md).
 
 ## How to read this file
 
@@ -23,8 +23,8 @@ Research date: 27 December 2026. Source IDs refer to [SOURCES.md](SOURCES.md). H
 | 6 | Evaluation and monitoring harness for client AI agents | Services | LLM evaluation | Not found |
 | 7 | Aspect-level review intelligence for Indian-language reviews | Revio | NLP classification | Yes, sentiment versions [S31, S34] |
 | 8 | Late-payment risk and reminder timing | TenantEase | Classical ML | Not found |
-| 9 | Inbound enquiry triage and routing | Sales, admissions | Text classification, RAG | Yes, three times [S30, S33, S35] |
-| 10 | Project scoping assistant over past work | Services delivery | RAG, estimation | Partly, inside [S33] |
+| 9 | Inbound enquiry triage and routing | Sales, admissions | Text classification, RAG | Yes, at least four times [S30, S33, S35, S59] |
+| 10 | Project scoping assistant over past work | Services delivery | RAG, estimation | Yes, twice [S59] |
 | 11 | Assessment and application first-pass review for hiring | Recruiting | Rubric scoring, LLM | Not found for hiring |
 | 12 | Public-content consistency and site QA agent | Marketing, web | LLM + crawling | Not found |
 
@@ -49,7 +49,7 @@ Research date: 27 December 2026. Source IDs refer to [SOURCES.md](SOURCES.md). H
 - **Target users:** Programme managers and mentors.
 - **Expected business value:** Higher completion rate, and mentor attention directed to interns who can still be recovered. Baseline needed: current completion rate per cohort.
 - **Data requirements:** Per-intern event logs (PR timestamps, review outcomes, CI results, portal logins) and completion labels from past cohorts. For a PoC: public learner-activity datasets such as the Open University Learning Analytics Dataset (OULAD) or KDD Cup 2015 MOOC dropout data. Their availability and licence must be checked in Phase 2.
-- **Competitive differentiation:** Published research reports usable early prediction, for example AUC around 0.70 from the first week of data [S39], and a survey notes that turning predictions into interventions is the less-solved part [S40]. No candidate submission found covers this. Bootcamp competitors [S44] do not advertise it.
+- **Competitive differentiation:** Published research reports usable early prediction: "AUCs of 0.7" when predicting end-of-course stopout from one week of data [S39]. A survey reviews many such models [S40]. No candidate submission found covers this. Bootcamp competitors [S44] do not advertise it.
 - **Risks and limitations:** Public datasets are from MOOCs and universities, not PR-based internships, so transfer is unproven. False alarms waste mentor time. Labelling an intern "at risk" must not affect certification or PPO decisions. A model alone does not improve completion; the intervention does.
 - **Evidence:** Indirect. Attrition at BitElevate is assumed from general research, not observed.
 - **PoC data:** Feasible with real public data and a proper train/test evaluation.
@@ -84,7 +84,7 @@ Research date: 27 December 2026. Source IDs refer to [SOURCES.md](SOURCES.md). H
 - **Proposed AI solution:** A reusable pipeline: OCR or layout parsing, LLM or fine-tuned model extraction into a fixed schema, field-level confidence scores, validation rules, and a human review queue for low-confidence fields. Demonstrated on one document type, for example invoices or rental agreements.
 - **Target users:** Cynbit delivery engineers (reusable asset), client operations staff, TenantEase landlords.
 - **Expected business value:** Faster delivery of document-automation projects and a concrete demo for sales. For end clients: fewer manual entry hours and errors. Metric: field-level accuracy and share of documents needing no correction.
-- **Data requirements:** Sample documents with labelled fields. For a PoC: public datasets such as SROIE (receipts), FUNSD (forms) or CORD (availability and licence to be checked).
+- **Data requirements:** Sample documents with labelled fields. For a PoC: CORD v2 (CC BY 4.0, 1,000 Indonesian receipts) [S78]. SROIE's licence is unclear and FUNSD is non-commercial only [S79, S80].
 - **Competitive differentiation:** Cloud services (AWS Textract, Azure Document Intelligence, Google Document AI) are strong on standard English documents. A gap may exist for Indian document formats and mixed-language scans, plus the confidence-and-review layer that makes output trustworthy. That gap is a hypothesis.
 - **Risks and limitations:** Identity documents are sensitive personal data; a PoC must use public non-personal samples. LLM extraction can invent values, so confidence calibration and validation are essential. Scan quality varies.
 - **Evidence:** Direct match to a stated service and to a stated responsibility of this role. No evidence of current client demand volume.
@@ -97,7 +97,7 @@ Research date: 27 December 2026. Source IDs refer to [SOURCES.md](SOURCES.md). H
 - **Target users:** Cynbit AI engineers; client stakeholders who receive the quality report.
 - **Expected business value:** Fewer production incidents, faster safe iteration, and a sales differentiator ("we show you measured accuracy"). Metric: defect escape rate and time to validate a change.
 - **Data requirements:** Client knowledge bases and conversation logs for real use. For a PoC: a public question-answering dataset with a small RAG agent as the system under test.
-- **Competitive differentiation:** Open-source tools exist (for example Ragas, promptfoo, DeepEval; not researched in this phase). The value for Cynbit is a packaged delivery practice, not novel technology. No candidate submission found covers this.
+- **Competitive differentiation:** Mature open-source tools exist: promptfoo, Ragas, DeepEval and Giskard [S60 to S65]. The value for Cynbit is a packaged delivery practice, not novel technology. No candidate submission found covers this.
 - **Risks and limitations:** LLM judges are themselves imperfect and need calibration against human labels. Less visually impressive as a demo. Value depends on Cynbit having live agent deployments, which is unknown.
 - **Evidence:** Inferred from the service catalogue.
 - **PoC data:** Feasible with public data.
@@ -195,4 +195,4 @@ Ratings are my judgement, on a three-level scale.
 | 11 | Hiring first-pass review | Medium | Low-medium | Low | High | Low |
 | 12 | Content consistency agent | High | Low-medium | High | High | Medium |
 
-Opportunities 1, 2, 5 and 6 score best across the columns and are the ones I would examine first in Phase 2. That is an input to the decision, not the decision.
+Opportunities 1, 2, 5 and 6 score best across the columns and are the ones I would examine first in Phase 2. That was an input to the decision. The decision itself, under a weighted rubric, is in [OPPORTUNITY_EVALUATION.md](OPPORTUNITY_EVALUATION.md).

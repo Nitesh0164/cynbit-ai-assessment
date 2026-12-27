@@ -6,33 +6,46 @@ This is independent assessment work. It is not an official Cynbit product, and i
 
 ## Status
 
-**Phase 1 of 5 complete: research.** No project has been selected and no application code exists yet.
+**Phases 1 and 2 of 5 complete: research, verification and project selection.** No application code exists yet.
 
 | Deliverable | Status |
 |---|---|
-| AI Opportunity Report | Research complete; report not yet written |
-| Proof of concept | Not started |
+| AI Opportunity Report | Research complete and verified; report not yet written |
+| Proof of concept | Specified; not yet built |
 | Technical Approach Report | Not started |
 | Public repository with clean history | In progress |
 
-## Research so far
+## Selected project
+
+**An evaluation and reliability harness for AI agents.**
+
+Cynbit's lead service is building AI agents. An agent can pass ordinary software tests and still give wrong answers, invent facts, obey instructions hidden in a document, or return malformed data. The harness tests for those failures, compares runs to catch regressions, and reports quality next to latency and cost.
+
+Its central rule: checks done by code are kept separate from checks done by an AI judge, and the judge's own accuracy is measured against human-labelled public data before its scores are trusted.
+
+- Why this was chosen over eleven alternatives: [research/OPPORTUNITY_EVALUATION.md](research/OPPORTUNITY_EVALUATION.md)
+- What will be built and how it will be evaluated: [docs/SELECTED_SOLUTION.md](docs/SELECTED_SOLUTION.md)
+
+## Research
 
 | File | Contents |
 |---|---|
 | [research/COMPANY_RESEARCH.md](research/COMPANY_RESEARCH.md) | Cynbit's business model, services, products, BitElevate, customers, observations, hypotheses and unknowns |
 | [research/COMPETITOR_ANALYSIS.md](research/COMPETITOR_ANALYSIS.md) | Competitors and comparable solutions in each of Cynbit's markets |
-| [research/AI_OPPORTUNITIES.md](research/AI_OPPORTUNITIES.md) | Twelve distinct AI/ML opportunities with a comparison table |
+| [research/AI_OPPORTUNITIES.md](research/AI_OPPORTUNITIES.md) | Twelve distinct AI/ML opportunities |
+| [research/OPPORTUNITY_EVALUATION.md](research/OPPORTUNITY_EVALUATION.md) | Weighted scoring of all twelve, a detailed shortlist of four, and the selection |
+| [research/RESEARCH_VALIDATION.md](research/RESEARCH_VALIDATION.md) | What was checked against primary sources, what was corrected, what remains unverified |
 | [research/SOURCES.md](research/SOURCES.md) | Every source, its access date, how it was accessed, and the research limitations |
 
 ## How the research was done
 
-- Cynbit's own website (15 sections plus role and case-study pages) and GitHub organisation were read directly on 27 December 2026.
-- Industry and competitor information came from web search summaries. Those pages were not opened, and are marked as lower confidence in `SOURCES.md`.
+- Cynbit's own website, blog, case studies and GitHub repositories were read directly on 27 December 2026.
+- Industry, tool, dataset and competitor claims were then checked against primary sources. Claims that could not be verified were removed or marked.
 - Every statement is labelled as a company-stated fact, a third-party fact, a hypothesis, or an unknown.
 
 ## Project documents
 
-- [PLAN.md](PLAN.md): phases and time budget
+- [PLAN.md](PLAN.md): phases, time budget and blockers
 - [CLAUDE.md](CLAUDE.md): assessment requirements and quality standards for all phases
 
 ## Setup
