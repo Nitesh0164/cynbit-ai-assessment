@@ -2,7 +2,18 @@
 
 Decision date: 27 December 2026. Source IDs refer to [research/SOURCES.md](../research/SOURCES.md). The scoring that led here is in [research/OPPORTUNITY_EVALUATION.md](../research/OPPORTUNITY_EVALUATION.md).
 
-This document is the binding scope for the proof of concept. No application code exists yet.
+This document records the scope agreed at selection. No application code exists yet.
+
+**Amended in Phase 3.** Where this document differs from [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md), those two win. The changes:
+
+| Topic | At selection | Now |
+|---|---|---|
+| Name | Unnamed | AgentGauge |
+| Model provider | OpenAI if a key appears, otherwise a local model | Live OpenAI as the primary path, with a USD 2.00 hard budget; offline mock for tests. No local model downloads. |
+| Groundedness judges | Overlap baseline, local entailment model, LLM judge | Overlap baseline and LLM judge. The entailment model is dropped to avoid large downloads. |
+| Interface | Command line, static report, small dashboard | React web dashboard and command line |
+| Run storage | Files | SQLite |
+| Calibration sample | To be decided | 100 to tune, 300 held out |
 
 ## 1. The problem
 

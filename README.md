@@ -6,25 +6,27 @@ This is independent assessment work. It is not an official Cynbit product, and i
 
 ## Status
 
-**Phases 1 and 2 of 5 complete: research, verification and project selection.** No application code exists yet.
+**Phases 1 to 3 of 7 complete: research, verification, project selection, requirements and architecture.** No application code exists yet.
 
 | Deliverable | Status |
 |---|---|
 | AI Opportunity Report | Research complete and verified; report not yet written |
-| Proof of concept | Specified; not yet built |
+| Proof of concept | Requirements and architecture complete; not yet built |
 | Technical Approach Report | Not started |
 | Public repository with clean history | In progress |
 
 ## Selected project
 
-**An evaluation and reliability harness for AI agents.**
+**AgentGauge: an evaluation and reliability harness for AI agents.**
 
 Cynbit's lead service is building AI agents. An agent can pass ordinary software tests and still give wrong answers, invent facts, obey instructions hidden in a document, or return malformed data. The harness tests for those failures, compares runs to catch regressions, and reports quality next to latency and cost.
 
 Its central rule: checks done by code are kept separate from checks done by an AI judge, and the judge's own accuracy is measured against human-labelled public data before its scores are trusted.
 
 - Why this was chosen over eleven alternatives: [research/OPPORTUNITY_EVALUATION.md](research/OPPORTUNITY_EVALUATION.md)
-- What will be built and how it will be evaluated: [docs/SELECTED_SOLUTION.md](docs/SELECTED_SOLUTION.md)
+- What will be built: [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md)
+- How it will be built and evaluated: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Selection-time scope and rationale: [docs/SELECTED_SOLUTION.md](docs/SELECTED_SOLUTION.md)
 
 ## Research
 
@@ -45,7 +47,7 @@ Its central rule: checks done by code are kept separate from checks done by an A
 
 ## Project documents
 
-- [PLAN.md](PLAN.md): phases, time budget and blockers
+- [PLAN.md](PLAN.md): phases, prioritised tasks, time budget and blockers
 - [CLAUDE.md](CLAUDE.md): assessment requirements and quality standards for all phases
 
 ## Setup

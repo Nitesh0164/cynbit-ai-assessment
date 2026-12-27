@@ -39,18 +39,21 @@ The email gives no further evaluation criteria and no mandatory report template.
 |---|---|---|
 | 1 | Company, competitor and opportunity research | Complete |
 | 2 | Research verification and opportunity selection | Complete |
-| 3 | Build and evaluate the PoC | Not started |
-| 4 | Write the two reports | Not started |
-| 5 | Final review, publish repository, submit | Not started |
+| 3 | Product requirements, architecture, implementation planning | Complete |
+| 4 | Implementation | Not started |
+| 5 | Evaluation experiments | Not started |
+| 6 | Reports and documentation | Not started |
+| 7 | Security audit, then publication after approval | Not started |
 
-Work on one phase at a time. Do not start a later phase until the candidate asks for it. See `PLAN.md`.
+Work on one phase at a time. Do not start a later phase until the candidate asks for it. See `PLAN.md` for prioritised tasks.
 
 ## Selected project
 
-**AI Agent Evaluation and Reliability Harness.** A tool that tests LLM agents for correctness, grounding, prompt-injection resistance, output structure, latency and cost, and compares runs to catch regressions.
+**AgentGauge: an evaluation and reliability harness for LLM agents.** It tests agents for correctness, grounding, prompt-injection resistance, output structure, latency and cost, and compares runs to catch regressions. FastAPI backend, React dashboard, live OpenAI models.
 
 - Why it was chosen: `research/OPPORTUNITY_EVALUATION.md`
-- Binding scope: `docs/SELECTED_SOLUTION.md`. Follow it. Change it only by editing that document first, with the reason.
+- What to build: `docs/PRODUCT_REQUIREMENTS.md` (requirements and acceptance criteria) and `docs/ARCHITECTURE.md` (design). These are binding. Change them only by editing the document first, with the reason.
+- `docs/SELECTED_SOLUTION.md` records the selection-time scope; where it differs, the two documents above win.
 
 Rules specific to this project:
 
@@ -79,17 +82,30 @@ Rules specific to this project:
 ### Proof of concept
 
 - It must run from a clean clone using only the steps in `README.md`.
-- It must run in mock mode with no API key and no GPU.
+- It must run in mock mode with no API key and no GPU. Live OpenAI mode is preferred when a key is present.
 - Use real public data where possible. Label synthetic or self-written data everywhere it appears.
 - Report an honest evaluation: a baseline, held-out data, the metric, and the failure cases.
 - Do not overstate results. A modest result reported accurately beats an impressive one that is not reproducible.
 - Keep dependencies minimal and pinned. Add a dependency only when it is needed.
 
+### OpenAI usage and budget
+
+- The key is in the root `.env`, placed there privately by the candidate. **Never read its value aloud, print it, log it, store it, or commit it.** Check only whether it is set.
+- **Hard budget: USD 2.00 in total.** Every model call goes through the budget guard and is recorded in the usage ledger.
+- **Before any batch of paid calls, estimate its cost** from a small pilot and state the estimate. Do not run a batch that does not fit the remaining budget.
+- Use a cost-efficient model by default; the model name is configuration (`OPENAI_MODEL`), never hardcoded.
+- Do not install Docker or download large local models.
+
+### Publication
+
+- Planned public repository: `cynbit-ai-assessment` under GitHub account `Nitesh0164`.
+- **Do not push, publish or deploy anything** until implementation, testing, documentation and the final security audit are complete **and the candidate explicitly approves publication**.
+
 ### Secrets and environment
 
 - **Never hardcode, print, log or commit an API key.** Keys live only in `.env`, which is git-ignored. Provide `.env.example` with empty values.
 - Check for a key by testing whether the variable is set. Never echo its value.
-- Detect hardware and tools; do not assume them. Detected on 27 Dec 2026: GTX 1080 Ti (11 GB), i9-7900X (10 cores), 15.7 GB RAM, Python 3.12 through `uv`, Node 26, Ollama installed, Docker not installed, no `OPENAI_API_KEY`.
+- Detect hardware and tools; do not assume them. Detected on 27 Dec 2026: GTX 1080 Ti (11 GB), i9-7900X (10 cores), 15.7 GB RAM, Python 3.12 through `uv`, Node 26, Docker not installed. `.env` contains `OPENAI_API_KEY` and `OPENAI_MODEL`.
 - Use Python 3.12 through `uv`. Do not use the system Python 3.15.
 - Raw datasets go in `data/raw/` (ignored), fetched by script and verified by checksum.
 
@@ -114,7 +130,9 @@ CLAUDE.md                       This file
 README.md                       Project overview and status
 PLAN.md                         Phase plan and time budget
 docs/
-  SELECTED_SOLUTION.md          Binding scope of the proof of concept
+  PRODUCT_REQUIREMENTS.md       What to build; acceptance criteria
+  ARCHITECTURE.md               How to build it
+  SELECTED_SOLUTION.md          Selection-time scope and rationale
 research/
   COMPANY_RESEARCH.md           Facts, hypotheses, unknowns about Cynbit
   COMPETITOR_ANALYSIS.md        Competitors and comparable solutions
@@ -124,9 +142,9 @@ research/
   SOURCES.md                    All sources with access method and limits
 ```
 
-Planned for later phases: `reports/`, `src/`, `tests/`, `data/`.
+Planned for later phases: `src/`, `frontend/`, `cases/`, `kb/`, `tests/`, `results/`, `reports/`. See `docs/ARCHITECTURE.md` section 3.
 
 ## Decisions still open
 
-- Whether an OpenAI API key will be supplied. Without one, results come from a local model.
-- Repository name for publishing, and the candidate's go-ahead to push. Nothing is pushed without it.
+- Exact OpenAI model names and prices, to be confirmed against the account before any batch.
+- Whether to deploy a read-only public demo after publication is approved.
