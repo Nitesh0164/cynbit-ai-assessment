@@ -11,12 +11,14 @@
 | 1 | Research | Complete |
 | 2 | Verification and opportunity selection | Complete |
 | 3 | Product requirements, architecture, implementation planning | Complete |
-| 4 | Implementation | Not started |
-| 5 | Evaluation experiments | Not started |
+| 4 | Implementation | Complete |
+| 5 | Evaluation experiments | Complete |
 | 6 | Reports and documentation | Not started |
 | 7 | Security audit, then publication after approval | Not started |
 
 ## Phase 4: Implementation tasks
+
+**Outcome (27 Dec 2026).** P0 and P1 tasks are done, plus the test-cases screen and the answer-correctness judge from P2 (the judge exists but no case uses it yet). Not done: frontend component tests, a manual responsive check at 360 px on a real device, the P3 items. Differences from the plan are listed in `docs/ARCHITECTURE.md` section 15.
 
 Priority: **P0** the product does not exist without it; **P1** required for the acceptance criteria; **P2** improves the result; **P3** stretch. Work top to bottom. Requirement and criterion IDs refer to `docs/PRODUCT_REQUIREMENTS.md`.
 
@@ -70,6 +72,17 @@ Each prints a cost estimate from a five-item pilot before any batch. A batch run
 
 Estimated API spend including development: **about USD 1.16 of the USD 2.00 budget.** E1b is skipped first if spend runs ahead of the estimate.
 
+**Outcome (27 Dec 2026).** All five experiments ran. Actual spend: **USD 0.73.**
+
+| # | Result | Criterion |
+|---|---|---|
+| E2 | 4 of 5 faults detected live (5 of 5 in mock). `no_injection_defence` caused no behaviour change in `gpt-6-luna`. Smoke suite: 0 of 5 | AC4 not met as written (4 of 5); AC5 met |
+| E1 | Judge F1 0.43 (95% CI 0.35 to 0.51) against baseline 0.40 on 300 held-out responses, after one prompt revision made on the tuning set | AC6 met (reported with CI). The target of beating the baseline is not met with any confidence |
+| E3 | 0 unstable checks across three live runs and across three mock runs | AC7 met |
+| E4 | Three models compared; `gpt-4o-mini` followed 2 injection attempts | S2 |
+| E1b | `gpt-6.1-terra` judge: F1 0.48 (0.36 to 0.58) on 200 responses | S3 |
+
+
 ## Phase 6: Reports and documentation
 
 | # | Task | Priority | Hours |
@@ -113,6 +126,6 @@ Planned from about 12:00 IST on 27 December.
 
 ## Blockers and open items
 
-1. **Model names and prices** must be confirmed against the OpenAI account before any batch.
+1. Model availability was confirmed with the account on 27 Dec 2026. Prices in `config/prices.yaml` were read from the pricing page that day.
 2. **An account-level spending limit** on OpenAI is recommended in addition to the application's budget guard.
 3. **Publication approval** is required from the candidate before anything is pushed or deployed.

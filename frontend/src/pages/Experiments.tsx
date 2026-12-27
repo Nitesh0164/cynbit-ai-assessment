@@ -236,7 +236,7 @@ function Models({ d }: { d: any }) {
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
             <tr>
-              {["Agent model", "Cases passing (code)", "Groundedness (AI judge)", "Latency p50", "Latency p95", "Agent cost / 100 cases"].map((h) => (
+              {["Agent model", "Cases passing (code)", "Passing apart from cost limit", "Groundedness (AI judge)", "Latency p50", "Latency p95", "Agent cost / 100 cases"].map((h) => (
                 <th key={h} scope="col" className="px-4 py-3 font-medium">{h}</th>
               ))}
             </tr>
@@ -246,6 +246,7 @@ function Models({ d }: { d: any }) {
               <tr key={m.agent_model}>
                 <th scope="row" className="px-4 py-3 font-mono text-xs font-semibold">{m.agent_model}</th>
                 <td className="px-4 py-3">{m.deterministic.cases_passed}/{m.deterministic.cases_passed + m.deterministic.cases_failed}</td>
+                <td className="px-4 py-3">{m.cases_passing_apart_from_cost_limit ?? "n/a"}/{m.deterministic.cases_passed + m.deterministic.cases_failed}</td>
                 <td className="px-4 py-3">{pct(m.model.mean_grounded, 1)}</td>
                 <td className="px-4 py-3">{ms(m.latency_ms.p50)}</td>
                 <td className="px-4 py-3">{ms(m.latency_ms.p95)}</td>

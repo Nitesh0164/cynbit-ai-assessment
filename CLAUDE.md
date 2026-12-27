@@ -40,8 +40,8 @@ The email gives no further evaluation criteria and no mandatory report template.
 | 1 | Company, competitor and opportunity research | Complete |
 | 2 | Research verification and opportunity selection | Complete |
 | 3 | Product requirements, architecture, implementation planning | Complete |
-| 4 | Implementation | Not started |
-| 5 | Evaluation experiments | Not started |
+| 4 | Implementation | Complete |
+| 5 | Evaluation experiments | Complete |
 | 6 | Reports and documentation | Not started |
 | 7 | Security audit, then publication after approval | Not started |
 
@@ -142,9 +142,12 @@ research/
   SOURCES.md                    All sources with access method and limits
 ```
 
-Planned for later phases: `src/`, `frontend/`, `cases/`, `kb/`, `tests/`, `results/`, `reports/`. See `docs/ARCHITECTURE.md` section 3.
+Built in Phase 4: `src/agentgauge/`, `src/refagent/`, `frontend/`, `cases/`, `kb/`, `schemas/`, `config/`, `scripts/`, `tests/`. Phase 5 output: `results/` (live) and `results/mock/` (scripted). Planned: `reports/`. See `docs/ARCHITECTURE.md` sections 3 and 15.
+
+## Budget state
+
+- Spent USD 0.73 of 2.00 by the end of Phase 5 (27 Dec 2026). Check `uv run agentgauge budget` before any further paid call.
 
 ## Decisions still open
 
-- Exact OpenAI model names and prices, to be confirmed against the account before any batch.
 - Whether to deploy a read-only public demo after publication is approved.
