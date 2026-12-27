@@ -85,9 +85,13 @@ def run(
     cases = pack.select([c for c in categories.split(",") if c] or None)
     if limit:
         cases = cases[:limit]
-    config = svc.run_config(
-        faults=[f for f in faults.split(",") if f], judge=judge, agent_model=model or None, label=label or None
-    )
+    try:
+        config = svc.run_config(
+            faults=[f for f in faults.split(",") if f], judge=judge, agent_model=model or None, label=label or None
+        )
+    except ValueError as exc:
+        _echo(str(exc))
+        raise typer.Exit(2) from None
     result = svc.runner.run(config, cases, pack.hash)
     print_summary(svc, result)
     b = svc.guard.status()

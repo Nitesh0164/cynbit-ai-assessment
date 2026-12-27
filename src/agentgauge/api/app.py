@@ -12,6 +12,7 @@ import threading
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -50,6 +51,11 @@ def create_app(services: Services | None = None) -> FastAPI:
     svc = services or build_services()
     settings = svc.settings
     app = FastAPI(title="AgentGauge", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    if not settings.demo_mode:
+        # Outside the read-only demo the server is for local use only. Checking the Host header stops
+        # another website from reaching it by pointing its own domain name at 127.0.0.1.
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"])
+
     # Runs execute inside this process, so any run still marked unfinished at start-up was interrupted.
     svc.store.fail_interrupted_runs()
 
@@ -303,9 +309,13 @@ def create_app(services: Services | None = None) -> FastAPI:
         def spa(path: str) -> FileResponse:
             if path.startswith("api/"):
                 raise HTTPException(404, "Not found")
-            target = (dist / path).resolve()
-            if path and target.is_file() and dist.resolve() in target.parents:
-                return FileResponse(target)
+            # Decide from the text of the path alone, before touching the file system: a path with a
+            # backslash, a drive letter or a parent step never reaches a file lookup.
+            parts = path.split("/")
+            if path and not any(ch in path for ch in "\\:") and all(p not in ("", ".", "..") for p in parts):
+                target = dist.joinpath(*parts)
+                if target.is_file():
+                    return FileResponse(target)
             return FileResponse(dist / "index.html")
 
     return app

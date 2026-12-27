@@ -59,6 +59,7 @@ function Report({ c }: { c: Comparison }) {
   return (
     <div className="space-y-4">
       {c.pack_mismatch && <Notice tone="warn">These runs used different versions of the test pack, so differences may come from the tests, not the agent.</Notice>}
+      {c.judge_mismatch && <Notice tone="warn">These runs used different judges, so the “Judged by AI” differences below are not comparable.</Notice>}
       <Notice tone={det.length ? "error" : "info"}>
         {det.length ? (
           <>

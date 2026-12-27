@@ -46,6 +46,8 @@ def compare_runs(store: Store, base_id: str, candidate_id: str) -> dict:
         "base": base_run,
         "candidate": cand_run,
         "pack_mismatch": base_run["pack_hash"] != cand_run["pack_hash"],
+        # Model-based verdicts from two different judges are not comparable.
+        "judge_mismatch": base_run["judge_model"] != cand_run["judge_model"],
         "regressions": split(regressions),
         "fixes": split(fixes),
         "regressions_by_check": dict(sorted(by_check.items())),

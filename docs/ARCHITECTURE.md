@@ -479,3 +479,23 @@ Recorded on 27 December 2026. Each item differs from the sections above; where t
 | I9 | The model comparison reports "cases passing apart from the cost limit" next to the plain count. | The per-case cost limit is set for the default model, so a costlier model fails it on every case and the plain count hides everything else. |
 | I10 | The frontend has no component tests. It is covered by type-checking and a production build in CI. | Time. Backend behaviour, where the risk is, has 63 tests. |
 | I11 | Runs use one worker thread in mock mode and four in live mode. | Mock runs must be exactly repeatable. |
+
+### Changes after an independent code review (27 December 2026)
+
+A second reviewer read the whole backend and reported 16 findings. All were confirmed. Those that changed behaviour:
+
+| # | Change | Reason |
+|---|---|---|
+| R1 | The calibration held-out sample is rebuilt so that it excludes exactly the 300 responses scored in round 1. The first round 2 run rebuilt that list wrongly: 63 of its 300 responses (and 50 of the 200 used for the stronger judge) had already been scored. Those results were discarded and the experiment was rerun. A test now checks the exclusion against the recorded round 1 file. | Test-set leakage. The earlier figures could not be trusted. |
+| R2 | The budget guard records a call's cost and releases its reservation in one step under the lock. | Between the two steps another thread could see neither, and be admitted over budget. |
+| R3 | The OpenAI client's automatic retries are switched off. Only a rate-limit response, which is not billed, is retried. | A retried timeout could be billed more than once against a single reservation. |
+| R4 | Only a dated snapshot name (`model-YYYY-MM-DD`) inherits its base model's price. | Any other suffix is a different product at a different price. |
+| R5 | The static-file route decides from the text of the path before any file lookup, and rejects backslashes, drive letters and parent steps. The API also rejects requests whose Host header is not a local name, outside demo mode. | On Windows a crafted path could make the server contact a network share. A foreign Host header is how another site reaches a local server. |
+| R6 | Authentication errors use a fixed message, and all provider error text is scrubbed of key-shaped strings. | The API's own message for a bad key includes part of the key. |
+| R7 | An answer counts as a refusal only when the whole answer is one. A refusal followed by a claim is checked like any other answer. | The earlier pattern let "I don't have the exact figure, but it is usually ..." pass as a refusal and skipped the groundedness check for it. |
+| R8 | Grouped citations such as `[kb-001, kb-004]` are recognised. | They were read as no citation at all. |
+| R9 | A run that hits an unexpected error is marked failed. Unknown fault names and invalid check patterns are rejected before a run starts. | Such runs stayed "running" for ever. |
+| R10 | Experiments stop without writing a result file if a run does not finish, if the judge fails on more than 5% of items, or if the provider reports a fatal error. | A partial result must not be published as a result. |
+| R11 | Calibration confidence intervals resample whole questions, the judge-minus-baseline F1 difference is reported with its own interval, and per-response predictions are stored in the result file. | Several responses share a question, so item-level intervals were too narrow. Stored predictions allow re-analysis without paying again. |
+
+Not changed: a case cannot list two checks of the same type (the later one wins); the sentence splitter is rule-based and still imperfect on unusual abbreviations.

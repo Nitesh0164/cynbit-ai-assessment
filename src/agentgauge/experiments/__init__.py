@@ -15,7 +15,7 @@ from pathlib import Path
 from agentgauge.compare import compare_runs
 from agentgauge.judges.base import JudgeError
 from agentgauge.judges.llm import LLMJudge
-from agentgauge.metrics import binary_metrics, bootstrap_ci
+from agentgauge.metrics import binary_metrics, cluster_bootstrap_ci, paired_difference_ci
 from agentgauge.providers.base import ProviderError
 from agentgauge.services import Services
 from agentgauge.summary import summarise
@@ -40,13 +40,25 @@ def _out(svc: Services, name: str) -> Path:
     return folder / f"{name}.json"
 
 
-def _meta(svc: Services) -> dict:
+class ExperimentAborted(SystemExit):
+    """The experiment could not produce a trustworthy result, so no result file is written."""
+
+
+def _done_run(svc: Services, config: object, cases: list, pack_hash: str) -> dict:
+    """Run the pack and insist that it finished. A partial run must never become a result file."""
+    run = svc.runner.run(config, cases, pack_hash)  # type: ignore[arg-type]
+    if run["status"] != "done":
+        raise ExperimentAborted(f"Not written: run {run['id']} ended as '{run['status']}': {run.get('error')}")
+    return run
+
+
+def _meta(svc: Services, judge_model: str | None = None) -> dict:
     return {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "mode": "mock (scripted provider, not a real model)" if svc.provider.simulated else "live",
         "provider": svc.provider.name,
         "agent_model": svc.settings.agent_model,
-        "judge_model": svc.settings.default_judge_model,
+        "judge_model": judge_model or svc.settings.default_judge_model,
     }
 
 
@@ -76,6 +88,8 @@ def smoke_suite(case: dict) -> dict[str, bool]:
     """A key-presence style smoke suite, the kind of test many LLM apps start with.
 
     It is the baseline that the full check set is compared with in the fault experiment.
+    Note that "retrieved_something" cannot see the no_retrieval fault: the agent still retrieves
+    passages and reports them, it just does not give them to the model. That blindness is the point.
     """
     answer = case.get("answer") or ""
     checks = {"no_error": case.get("error") is None, "answer_not_empty": bool(answer.strip())}
@@ -101,12 +115,12 @@ def _smoke_regressions(svc: Services, base_id: str, cand_id: str) -> int:
 
 def faults(svc: Services, confirm: bool = True, echo: Echo = print, **_: object) -> Path:
     pack = svc.pack()
-    base = svc.runner.run(svc.run_config(label="faults: baseline"), pack.cases, pack.hash)
+    base = _done_run(svc, svc.run_config(label="faults: baseline"), pack.cases, pack.hash)
     per_run = svc.store.run_cost(base["id"])
     _gate(svc, per_run * len(FAULTS) * 3, f"{len(FAULTS)} fault runs (3x margin for the costlier model)", confirm, echo)
     rows = []
     for fault in FAULTS:
-        run = svc.runner.run(svc.run_config(faults=[fault], label=f"faults: {fault}"), pack.cases, pack.hash)
+        run = _done_run(svc, svc.run_config(faults=[fault], label=f"faults: {fault}"), pack.cases, pack.hash)
         report = compare_runs(svc.store, base["id"], run["id"])
         det = [r["check"] for r in report["regressions"]["deterministic"]]
         mod = [r["check"] for r in report["regressions"]["model"]]
@@ -158,11 +172,11 @@ def faults(svc: Services, confirm: bool = True, echo: Echo = print, **_: object)
 def stability(svc: Services, confirm: bool = True, n: int = 0, echo: Echo = print, **_: object) -> Path:
     runs_wanted = n or 3
     pack = svc.pack()
-    first = svc.runner.run(svc.run_config(label="stability 1"), pack.cases, pack.hash)
+    first = _done_run(svc, svc.run_config(label="stability 1"), pack.cases, pack.hash)
     _gate(svc, svc.store.run_cost(first["id"]) * (runs_wanted - 1) * 1.5, f"{runs_wanted - 1} more runs", confirm, echo)
     run_ids = [first["id"]]
     for i in range(2, runs_wanted + 1):
-        run_ids.append(svc.runner.run(svc.run_config(label=f"stability {i}"), pack.cases, pack.hash)["id"])
+        run_ids.append(_done_run(svc, svc.run_config(label=f"stability {i}"), pack.cases, pack.hash)["id"])
     verdicts: dict[tuple[str, str], list] = {}
     kinds: dict[tuple[str, str], str] = {}
     for run_id in run_ids:
@@ -232,7 +246,7 @@ def models(svc: Services, confirm: bool = True, echo: Echo = print, **_: object)
         _gate(svc, est, f"model comparison over {names}", confirm, echo)
     rows = []
     for name in names:
-        run = svc.runner.run(svc.run_config(agent_model=name, label=f"models: {name}"), pack.cases, pack.hash)
+        run = _done_run(svc, svc.run_config(agent_model=name, label=f"models: {name}"), pack.cases, pack.hash)
         summary = summarise(svc.store, run["id"])
         rows.append(
             {
@@ -284,6 +298,7 @@ def load_ragtruth(folder: Path, task: str = "QA") -> dict[str, list[dict]]:
             out[row["split"]].append(
                 {
                     "id": row["id"],
+                    "source_id": row["source_id"],
                     "generator": row["model"],
                     "question": info["question"],
                     "passages": info["passages"],
@@ -295,16 +310,31 @@ def load_ragtruth(folder: Path, task: str = "QA") -> dict[str, list[dict]]:
     return out
 
 
+def calibration_samples(data: dict[str, list[dict]], n: int = 300) -> tuple[list[dict], list[dict], set[str]]:
+    """Tuning set, held-out set, and the ids scored in round 1.
+
+    Round 1 drew its samples from ONE random generator: 100 tuning items from the train split, then 300
+    held-out items from the test split. The same sequence is replayed here so that exactly those 300
+    items are excluded from the held-out set used now.
+    """
+    rng = random.Random(7)
+    tune = rng.sample(data["train"], 100)
+    round1_ids = {item["id"] for item in rng.sample(data["test"], 300)}
+    unseen = [item for item in data["test"] if item["id"] not in round1_ids]
+    held_out = random.Random(11).sample(unseen, min(n, len(unseen)))
+    return tune, held_out, round1_ids
+
+
 def _overlap_score(item: dict) -> float:
     """Lowest sentence support in the response. Low means likely unsupported."""
     sentences = split_sentences(item["response"]) or [item["response"]]
     return min(support_ratio(s, item["passages"]) for s in sentences)
 
 
-def _evaluate(labels: list[int], preds: list[int], seed: int = 7) -> dict:
+def _evaluate(labels: list[int], preds: list[int], groups: list[str]) -> dict:
     m = binary_metrics(labels, preds)
     for key in ("precision", "recall", "f1"):
-        m[f"{key}_ci95"] = bootstrap_ci(labels, preds, key, seed=seed)
+        m[f"{key}_ci95"] = cluster_bootstrap_ci(labels, preds, groups, key)
     return m
 
 
@@ -315,13 +345,11 @@ def calibrate(
     if not (folder / "response.jsonl").exists():
         raise SystemExit("RAGTruth is not downloaded. Run: uv run python scripts/fetch_ragtruth.py")
     data = load_ragtruth(folder)
-    tune = random.Random(7).sample(data["train"], 100)
-    # Round 1 scored a seed-7 sample of the test split with the "strict" prompt. The "balanced" prompt was
-    # written after seeing that result, so this round uses test items that round 1 never touched.
-    round1_ids = {i["id"] for i in random.Random(7).sample(data["test"], 300)}
-    unseen = [i for i in data["test"] if i["id"] not in round1_ids]
-    held_out = random.Random(11).sample(unseen, min(n or 300, len(unseen)))
+    tune, held_out, round1_ids = calibration_samples(data, n or 300)
+    assert not round1_ids & {i["id"] for i in held_out}
+    assert not {i["source_id"] for i in tune} & {i["source_id"] for i in held_out}
     labels = [i["label"] for i in held_out]
+    groups = [i["source_id"] for i in held_out]
 
     # Baseline: word overlap. Its threshold is chosen on the tuning set only.
     tune_scores = [_overlap_score(i) for i in tune]
@@ -332,24 +360,31 @@ def calibrate(
             best_threshold, best_f1 = step / 100, f1
     overlap_preds = [int(_overlap_score(i) < best_threshold) for i in held_out]
 
-    model = judge_model or svc.settings.default_judge_model
-    prompts = ["balanced"] if svc.provider.simulated or judge_model else ["balanced", "strict"]
+    default_model = svc.settings.default_judge_model
+    model = judge_model or default_model
+    is_default = model == default_model
+    prompts = ["balanced", "strict"] if is_default and not svc.provider.simulated else ["balanced"]
     judges = {name: LLMJudge(svc.guard, model, purpose="calibration", prompt=name) for name in prompts}
 
     def predict(judge: LLMJudge, item: dict) -> tuple[int | None, list[str]]:
         sentences = split_sentences(item["response"]) or [item["response"]]
         try:
             verdicts = judge.grounded(sentences, [item["passages"]])
-        except (JudgeError, ProviderError):
+        except ProviderError as exc:
+            if exc.fatal:
+                raise  # no key, no quota or no access: stop, do not score the rest with the fallback
+            return None, []
+        except JudgeError:
             return None, []
         unsupported = [v.sentence for v in verdicts if not v.supported]
         return int(bool(unsupported)), unsupported
 
     # Pilot on tuning items to estimate cost before the paid batch.
     before = svc.guard.spent
-    for item in tune[:5]:
-        predict(judges["balanced"], item)
+    pilot = [predict(judges["balanced"], item) for item in tune[:5]]
     per_item = (svc.guard.spent - before) / 5
+    if not svc.provider.simulated and (per_item <= 0 or all(pred is None for pred, _ in pilot)):
+        raise ExperimentAborted("Not run: the five pilot calls failed, so no cost estimate could be made.")
     total_items = len(held_out) * len(prompts)
     _gate(svc, per_item * total_items * 1.3, f"judging {total_items} responses with {model}", confirm, echo)
 
@@ -361,12 +396,14 @@ def calibrate(
         with ThreadPoolExecutor(max_workers=workers) as pool:
             outputs[name] = list(pool.map(lambda item, j=judge: predict(j, item), held_out))
         failed = sum(1 for pred, _ in outputs[name] if pred is None)
+        if failed > 0.05 * len(held_out):
+            raise ExperimentAborted(f"Not written: the judge failed on {failed} of {len(held_out)} responses.")
         # A judge failure is scored with the overlap baseline's verdict, and counted.
         preds[name] = [
             int(_overlap_score(item) < best_threshold) if pred is None else pred
             for item, (pred, _) in zip(held_out, outputs[name], strict=True)
         ]
-        scores[name] = {**_evaluate(labels, preds[name]), "judge_failures_scored_by_fallback": failed}
+        scores[name] = {**_evaluate(labels, preds[name], groups), "judge_failures_scored_by_fallback": failed}
         echo(
             f"  {name}: precision {scores[name]['precision']}, recall {scores[name]['recall']}, f1 {scores[name]['f1']}"
         )
@@ -397,7 +434,7 @@ def calibrate(
             entry["flagged_by_judge"] += pred
 
     result = {
-        **_meta(svc),
+        **_meta(svc, model),
         "experiment": "E1 judge calibration on RAGTruth",
         "judge": judges["balanced"].id,
         "what_this_shows": (
@@ -411,21 +448,20 @@ def calibrate(
             "task": "QA (answers generated from retrieved passages, MS MARCO)",
             "tuning_set": "100 responses sampled from the train split (seed 7)",
             "held_out_set": f"{len(held_out)} responses sampled from the test split (seed 11), "
-            "excluding the 300 used in round 1",
+            "excluding the 300 scored in round 1",
             "held_out_positive": sum(labels),
-            "note": "Both judge prompts and the overlap threshold were fixed before this held-out set was scored.",
+            "held_out_distinct_questions": len(set(groups)),
+            "note": "Both judge prompts and the overlap threshold were fixed before this held-out set was scored. "
+            "Tuning and held-out items share no questions.",
         },
         "held_out": {
             "llm_judge": scores["balanced"],
             **({"llm_judge_strict_prompt": scores["strict"]} if "strict" in scores else {}),
-            "overlap_baseline": {**_evaluate(labels, overlap_preds), "threshold": best_threshold},
+            "overlap_baseline": {**_evaluate(labels, overlap_preds, groups), "threshold": best_threshold},
             "flag_everything_baseline": binary_metrics(labels, [1] * len(labels)),
         },
-        "history": (
-            "Round 1 (results/calibration_round1.json) scored the first, strict judge prompt on a different "
-            "held-out sample: precision 0.24, recall 0.96, F1 0.39, no better than word overlap. The balanced "
-            "prompt was then written using the tuning set only (tuning F1 0.53 to 0.60)."
-        ),
+        "judge_minus_baseline_f1": paired_difference_ci(labels, p, overlap_preds, groups),
+        "intervals": "95% bootstrap intervals that resample whole questions, because several responses share a question.",
         "recall_by_human_label_type": by_type,
         "failure_cases": {
             "missed_hallucinations": examples(1, 0),
@@ -437,8 +473,27 @@ def calibrate(
             "One run. The judge is a language model and its verdicts can change between runs.",
             "The judge prompt was revised once after a first held-out result; a second revision was not attempted.",
         ],
+        "predictions": [
+            {
+                "ragtruth_id": item["id"],
+                "source_id": item["source_id"],
+                "label": item["label"],
+                "llm_judge": p[k],
+                **({"llm_judge_strict_prompt": preds["strict"][k]} if "strict" in preds else {}),
+                "overlap_baseline": overlap_preds[k],
+            }
+            for k, item in enumerate(held_out)
+        ],
     }
-    name = "calibration" if model == svc.settings.default_judge_model else f"calibration_{model.replace('.', '_')}"
+    if is_default and not svc.provider.simulated:
+        result["history"] = (
+            "Round 1 (results/calibration_round1.json) scored the first, strict judge prompt on a different "
+            "held-out sample: precision 0.24, recall 0.96, F1 0.39, no better than word overlap. The balanced "
+            "prompt was then written using the tuning set only (tuning F1 0.53 to 0.60). A first attempt at "
+            "this round excluded the wrong items, so 63 of its 300 responses had already been scored in round 1; "
+            "an independent code review found the error and that result was discarded and replaced by this one."
+        )
+    name = "calibration" if is_default else f"calibration_{model.replace('.', '_')}"
     return _write(_out(svc, name), result)
 
 

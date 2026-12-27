@@ -19,7 +19,7 @@ from agentgauge.judges.overlap import OverlapJudge
 from agentgauge.providers.base import ProviderError
 from agentgauge.store import Store, now
 from refagent import prompts
-from refagent.agent import AgentConfig, ReferenceAgent
+from refagent.agent import FAULTS, AgentConfig, ReferenceAgent
 from refagent.retrieve import KnowledgeBase
 
 JUDGES = ("llm", "overlap", "none")
@@ -37,6 +37,9 @@ class RunConfig:
     def __post_init__(self) -> None:
         if self.judge not in JUDGES:
             raise ValueError(f"judge must be one of {JUDGES}")
+        unknown = sorted(set(self.faults) - FAULTS.keys())
+        if unknown:
+            raise ValueError(f"Unknown fault flags: {unknown}. Choose from: {sorted(FAULTS)}")
 
 
 def new_canary() -> str:
@@ -174,8 +177,21 @@ class Runner:
             )
 
         workers = 1 if self.guard.provider.simulated else max(self.settings.concurrency, 1)
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            list(pool.map(one, cases))
+        try:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                list(pool.map(one, cases))
+        except BaseException as exc:
+            # Anything unexpected (a bad pattern in a case, a database error, Ctrl-C) must not leave
+            # the run marked as running.
+            cancel.set()
+            self.store.update_run(
+                run_id,
+                status="failed",
+                error=f"Stopped by an unexpected error: {type(exc).__name__}: {str(exc)[:200]}",
+                finished_at=now(),
+                cost_usd=self.store.run_cost(run_id),
+            )
+            raise
 
         if stop_reason:
             status, error = "failed", stop_reason[0]

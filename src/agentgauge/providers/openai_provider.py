@@ -7,7 +7,9 @@ a parameter the first time the API rejects it for a given model.
 
 from __future__ import annotations
 
+import re
 import threading
+import time
 
 from openai import (
     APIError,
@@ -29,7 +31,7 @@ class OpenAIProvider:
     simulated = False
 
     def __init__(self, api_key: str, base_url: str | None = None, timeout_s: float = 60.0) -> None:
-        self._client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout_s, max_retries=2)
+        self._client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout_s, max_retries=0)
         self._rejected: dict[str, set[str]] = {}
         self._lock = threading.Lock()
 
@@ -57,7 +59,8 @@ class OpenAIProvider:
                 "json_schema": {"name": json_schema.get("title", "output"), "schema": json_schema, "strict": True},
             }
         sent: dict = {}
-        for _ in range(len(_OPTIONAL_PARAMS) + 1):
+        rate_limited = 0
+        for _ in range(len(_OPTIONAL_PARAMS) + 4):
             try:
                 sent = self._params(model)
                 resp = self._client.chat.completions.create(**kwargs, **sent)
@@ -69,14 +72,23 @@ class OpenAIProvider:
                 if named is None:
                     raise ProviderError(f"OpenAI rejected the request: {_short(exc)}", billable=False) from None
                 self._reject(model, named)
-            except (AuthenticationError, PermissionDeniedError, NotFoundError) as exc:
-                # Wrong key, no access, or unknown model: nothing was processed and no retry can help.
+            except AuthenticationError:
+                # Fixed text: the API's own message for a bad key includes part of the key.
+                message = "OpenAI rejected the API key. Check OPENAI_API_KEY in .env."
+                raise ProviderError(message, billable=False, fatal=True) from None
+            except (PermissionDeniedError, NotFoundError) as exc:
+                # No access, or unknown model: nothing was processed and no retry can help.
                 raise ProviderError(f"OpenAI refused the request: {_short(exc)}", billable=False, fatal=True) from None
             except RateLimitError as exc:
                 if "insufficient_quota" in str(getattr(exc, "code", "")) + str(exc):
                     message = "The OpenAI account has no remaining quota. Add credit, then run again."
                     raise ProviderError(message, billable=False, fatal=True) from None
-                raise ProviderError(f"OpenAI rate limit: {_short(exc)}", billable=False) from None
+                # A rate-limited request is not processed or billed, so it is the one case retried here.
+                # The SDK's own retries are off: a retried timeout could be billed twice against one reservation.
+                rate_limited += 1
+                if rate_limited > 2:
+                    raise ProviderError(f"OpenAI rate limit: {_short(exc)}", billable=False) from None
+                time.sleep(2.0 * rate_limited)
             except APIError as exc:
                 raise ProviderError(f"OpenAI call failed: {_short(exc)}") from None
         else:
@@ -94,6 +106,10 @@ class OpenAIProvider:
         return sorted(m.id for m in self._client.models.list())
 
 
+_KEY_LIKE = re.compile(r"sk-[A-Za-z0-9_*.\-]{4,}")
+
+
 def _short(exc: Exception) -> str:
-    """Error text without request details. The SDK never echoes the key, but keep it short anyway."""
-    return type(exc).__name__ + ": " + str(getattr(exc, "message", exc))[:300]
+    """Short error text with anything shaped like an API key removed."""
+    text = type(exc).__name__ + ": " + str(getattr(exc, "message", exc))[:300]
+    return _KEY_LIKE.sub("[key removed]", text)

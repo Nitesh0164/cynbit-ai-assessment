@@ -46,6 +46,15 @@ function Calibration({ d }: { d: any }) {
         </strong>{" "}
         It both misses some failures and raises many false alarms, so its verdicts are advisory and never decide pass or fail.
       </Notice>
+      {d.judge_minus_baseline_f1 && (
+        <Notice tone="warn">
+          <strong>Judge against the word-overlap baseline:</strong> F1 difference {d.judge_minus_baseline_f1.difference > 0 ? "+" : ""}
+          {d.judge_minus_baseline_f1.difference.toFixed(2)} (95% CI {d.judge_minus_baseline_f1.ci95[0].toFixed(2)} to {d.judge_minus_baseline_f1.ci95[1].toFixed(2)}).{" "}
+          {d.judge_minus_baseline_f1.interval_excludes_zero
+            ? "The interval excludes zero, so the difference is unlikely to be chance."
+            : "The interval includes zero, so this sample does not show that the judge is better than the baseline."}
+        </Notice>
+      )}
       <Card className="grid grid-cols-2 gap-4 p-5 md:grid-cols-4">
         <Stat label="Judge precision" value={pct(j.precision)} hint={ci(j, "precision")} />
         <Stat label="Judge recall" value={pct(j.recall)} hint={ci(j, "recall")} />
@@ -102,7 +111,7 @@ function Calibration({ d }: { d: any }) {
         <Card className="p-5">
           <h3 className="text-sm font-semibold">Data</h3>
           <dl className="mt-2 space-y-1.5 text-sm">
-            {Object.entries(d.dataset).map(([k, v]) => (
+            {Object.entries(d.dataset as Record<string, unknown>).map(([k, v]) => (
               <div key={k} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
                 <dt className="text-muted">{k.replace(/_/g, " ")}</dt>
                 <dd className="break-all sm:break-words">{String(v)}</dd>

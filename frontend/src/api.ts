@@ -120,6 +120,7 @@ export interface Comparison {
   base: Run;
   candidate: Run;
   pack_mismatch: boolean;
+  judge_mismatch: boolean;
   regressions: Record<Kind, Regression[]>;
   fixes: Record<Kind, Regression[]>;
   regressions_by_check: Record<string, number>;

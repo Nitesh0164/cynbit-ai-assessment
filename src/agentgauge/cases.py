@@ -7,6 +7,7 @@ case of a category; each other file is a list of cases. An invalid pack stops th
 from __future__ import annotations
 
 import hashlib
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -50,6 +51,17 @@ def validate_check(spec: dict, where: str) -> None:
     missing = [p for p in REGISTRY[kind][2] if p not in spec]
     if missing:
         raise ValueError(f"{where}: check '{kind}' is missing parameters {missing}")
+    if "patterns" in spec:
+        patterns = spec["patterns"]
+        if not isinstance(patterns, list) or not patterns or not all(isinstance(p, str) for p in patterns):
+            raise ValueError(f"{where}: check '{kind}' needs 'patterns' as a non-empty list of text patterns")
+        for pattern in patterns:
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                raise ValueError(f"{where}: check '{kind}' has an invalid pattern {pattern!r}: {exc}") from None
+    if kind == "json_schema" and not isinstance(spec["schema"], str):
+        raise ValueError(f"{where}: check 'json_schema' needs a schema file name")
 
 
 class Pack(BaseModel):
