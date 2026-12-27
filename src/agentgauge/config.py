@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     budget_usd: float = 2.00
     demo_mode: bool = False
     force_mock: bool = False
+    # Master switch for paid model calls. Off unless ALLOW_PAID_CALLS=true is set, so a key in .env
+    # is not enough on its own to spend money. While it is off the application runs in mock mode and
+    # shows recorded live results read-only.
+    allow_paid_calls: bool = False
 
     max_output_tokens: int = 500
     request_timeout_s: float = 60.0
@@ -48,8 +52,19 @@ class Settings(BaseSettings):
 
     @property
     def live(self) -> bool:
-        """Live mode needs a key and a model, and is disabled in demo mode."""
-        return self.key_configured and bool(self.openai_model) and not self.demo_mode and not self.force_mock
+        """Live mode needs the paid-calls switch, a key and a model, and is disabled in demo mode."""
+        return (
+            self.allow_paid_calls
+            and self.key_configured
+            and bool(self.openai_model)
+            and not self.demo_mode
+            and not self.force_mock
+        )
+
+    @property
+    def live_switched_off(self) -> bool:
+        """A key is configured, but paid calls are switched off."""
+        return self.key_configured and not self.allow_paid_calls
 
     @property
     def mode(self) -> str:

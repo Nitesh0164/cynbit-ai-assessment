@@ -51,6 +51,7 @@ export const config = (over: Partial<Config> = {}): Config => ({
   paid_calls_enabled: false,
   recorded_runs: 8,
   key_configured: false,
+  live_switched_off: false,
   agent_model: "mock-small",
   judge_model: "mock-small",
   expensive_model: "mock-large",

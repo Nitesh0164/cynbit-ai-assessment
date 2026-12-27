@@ -114,6 +114,13 @@ describe("telling mock results from real ones", () => {
     expect(screen.getByText("$1.345 of $2.00 spent")).toBeInTheDocument();
   });
 
+  it("says live execution is switched off when a key exists but paid calls are disabled", async () => {
+    fakeApi({ "GET /config": config({ key_configured: true, live_switched_off: true }), "GET /budget": budget, "GET /runs": { runs: [] }, "GET /experiments/calibration?source=live": () => ({ status: 404, body: { detail: "none" } }) });
+    render(<MemoryRouter><App /></MemoryRouter>);
+    expect(await screen.findByText("Live API execution is switched off.")).toBeInTheDocument();
+    expect(screen.getByText(/inspected at no cost/)).toBeInTheDocument();
+  });
+
   it("shows no mock banner in live mode", async () => {
     fakeApi({ "GET /config": config({ mode: "live", agent_model: "gpt-6-luna", key_configured: true }), "GET /budget": budget, "GET /runs": { runs: [] }, "GET /experiments/calibration?source=live": () => ({ status: 404, body: { detail: "none" } }) });
     render(<MemoryRouter><App /></MemoryRouter>);

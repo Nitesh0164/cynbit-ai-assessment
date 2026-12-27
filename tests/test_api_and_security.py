@@ -99,7 +99,11 @@ def test_no_secret_shaped_strings_in_tracked_files():
 
 def test_live_mode_refuses_paid_calls_from_a_remote_browser(tmp_path):
     settings = Settings(
-        openai_api_key=FAKE_KEY, openai_model="mock-small", results_dir=tmp_path, frontend_dist=tmp_path / "dist"
+        openai_api_key=FAKE_KEY,
+        openai_model="mock-small",
+        allow_paid_calls=True,
+        results_dir=tmp_path,
+        frontend_dist=tmp_path / "dist",
     )
     assert settings.live
     services = build_services(settings.model_copy(update={"force_mock": True}), Store(":memory:"))

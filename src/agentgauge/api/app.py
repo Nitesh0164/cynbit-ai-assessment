@@ -154,6 +154,7 @@ def create_app(services: Services | None = None, local_interactive: bool = False
             "paid_calls_enabled": paid and local_interactive and not read_only,
             "recorded_runs": sum(1 for r in svc.store.list_runs() if r.get("origin") == "recorded"),
             "key_configured": settings.key_configured,
+            "live_switched_off": settings.live_switched_off,
             "agent_model": settings.agent_model,
             "judge_model": settings.default_judge_model,
             "expensive_model": settings.default_expensive_model,

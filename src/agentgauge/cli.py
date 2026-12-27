@@ -17,8 +17,16 @@ from agentgauge.summary import summarise
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="AgentGauge: evaluate an LLM agent.")
 
 
+SWITCHED_OFF = (
+    "Live API execution is switched off (ALLOW_PAID_CALLS is not true), so no paid call can be made. "
+    "Using the scripted mock. Recorded live results remain available."
+)
+
+
 def _services(mock: bool) -> Services:
     settings = get_settings()
+    if settings.live_switched_off and not mock:
+        _echo(SWITCHED_OFF)
     if mock:
         settings = settings.model_copy(update={"force_mock": True})
     return build_services(settings)
@@ -146,7 +154,7 @@ def models() -> None:
     """List models the account can use that have an entry in the price table."""
     svc = _services(False)
     if not svc.settings.live:
-        _echo("Mock mode: no API key configured.")
+        _echo("Mock mode: no model list is available because no paid call can be made.")
         return
     available = set(svc.provider.list_models())  # type: ignore[attr-defined]
     for name in svc.guard.prices.models():
@@ -189,6 +197,8 @@ def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
         _echo("Serving on a non-local address: read-only. Nothing can be started and no model call can be made.")
     elif get_settings().live:
         _echo("Live mode: runs started from this machine make paid calls, limited by the budget guard.")
+    elif get_settings().live_switched_off:
+        _echo(SWITCHED_OFF)
     else:
         _echo("MOCK MODE: no API key is set. New runs use a scripted stand-in, not a real model.")
     uvicorn.run(create_app(local_interactive=local, read_only=not local), host=host, port=port)

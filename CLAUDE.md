@@ -83,7 +83,7 @@ Rules specific to this project:
 ### Proof of concept
 
 - It must run from a clean clone using only the steps in `README.md`.
-- It must run in mock mode with no API key and no GPU. Live OpenAI mode is preferred when a key is present.
+- It must run in mock mode with no API key and no GPU. Live OpenAI mode needs a key and `ALLOW_PAID_CALLS=true`; it is switched off by default.
 - Use real public data where possible. Label synthetic or self-written data everywhere it appears.
 - Report an honest evaluation: a baseline, held-out data, the metric, and the failure cases.
 - Do not overstate results. A modest result reported accurately beats an impressive one that is not reproducible.
@@ -147,7 +147,8 @@ Built in Phase 4: `src/agentgauge/`, `src/refagent/`, `frontend/`, `cases/`, `kb
 
 ## Budget state
 
-- Spent USD 1.35 of 2.00 after the Phase 6 experiment rerun and later small checks (27 Dec 2026). About USD 0.65 remains. Check `uv run agentgauge budget` before any further paid call.
+- Spent USD 1.35 of 2.00 (27 Dec 2026).
+- **Paid execution is stopped (candidate's instruction, 27 Dec 2026). Make no further paid OpenAI call of any kind:** no runs, experiments, agent calls or model listing. Do not set `ALLOW_PAID_CALLS=true`. Use only the recorded results in `results/` for demonstrations, verification and the reports. This stands until the candidate explicitly lifts it. Check `uv run agentgauge budget` before any further paid call.
 
 ## Decisions still open
 

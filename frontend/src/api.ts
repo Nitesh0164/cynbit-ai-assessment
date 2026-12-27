@@ -96,6 +96,7 @@ export interface Config {
   paid_calls_enabled: boolean;
   recorded_runs: number;
   key_configured: boolean;
+  live_switched_off: boolean;
   agent_model: string;
   judge_model: string;
   expensive_model: string;

@@ -73,10 +73,10 @@ export default function App() {
         {c && c.mode === "mock" && (
           <div className="mb-6">
             <Notice tone="warn">
-              <strong>Mock mode: no API key is configured.</strong>{" "}
+              <strong>{c.live_switched_off ? "Live API execution is switched off." : "Mock mode: no API key is configured."}</strong>{" "}
               {c.read_only ? "This server is read-only." : "Anything you run here uses a scripted stand-in, not a real model, and is labelled “Mock”."}{" "}
               {c.recorded_runs > 0
-                ? `${c.recorded_runs} recorded live runs and the live experiment results can be inspected without a key; they are labelled “Live”.`
+                ? `${c.recorded_runs} recorded live runs and the live experiment results can be inspected at no cost; they are labelled “Live”.`
                 : "Live experiment results recorded earlier can still be inspected and are labelled “Live”."}
             </Notice>
           </div>

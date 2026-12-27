@@ -300,3 +300,27 @@ def test_experiment_endpoint_serves_only_experiment_results(svc):
     assert client.get("/api/experiments/calibration_other-judge").status_code == 200
     for name in ("recorded_runs", "..%2F..%2F.env", "faults%0A", "unknown"):
         assert client.get(f"/api/experiments/{name}").status_code == 404, name
+
+
+def test_a_key_alone_never_enables_paid_calls(tmp_path):
+    """Live execution needs the explicit switch. Without it the provider is the offline mock."""
+    from agentgauge.config import Settings
+    from agentgauge.services import build_services
+    from agentgauge.store import Store
+
+    base = {"openai_api_key": "sk-test-0123456789abcdefghijklmnopqrstuv", "openai_model": "gpt-6-luna"}
+    off = Settings(**base, allow_paid_calls=False, results_dir=tmp_path, frontend_dist=tmp_path / "dist")
+    assert off.key_configured and not off.live and off.mode == "mock" and off.live_switched_off
+    services = build_services(off, Store(":memory:"))
+    assert services.provider.simulated and services.settings.agent_model == "mock-small"
+    client = TestClient(create_app(services, local_interactive=True))
+    config = client.get("/api/config").json()
+    assert config["mode"] == "mock" and config["paid_calls_enabled"] is False and config["live_switched_off"] is True
+    assert (
+        client.post("/api/agent/ask", json={"question": "What is the fee?"}).status_code == 200
+    )  # the free mock answers
+    assert services.store.spent() == 0
+
+    on = Settings(**base, allow_paid_calls=True, results_dir=tmp_path, frontend_dist=tmp_path / "dist")
+    assert on.live and not on.live_switched_off
+    assert Settings(allow_paid_calls=True, openai_api_key=None, openai_model="x").live is False
