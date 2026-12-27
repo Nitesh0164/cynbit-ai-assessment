@@ -287,3 +287,16 @@ def test_old_databases_gain_the_origin_column(tmp_path):
     conn.executescript(SCHEMA.replace(",\n    origin TEXT NOT NULL DEFAULT 'local'", ""))
     conn.close()
     assert Store(path).list_runs() == []
+
+
+def test_experiment_endpoint_serves_only_experiment_results(svc):
+    results = svc.settings.results_dir
+    results.mkdir(parents=True, exist_ok=True)
+    (results / "faults.json").write_text('{"ok": true}')
+    (results / "recorded_runs.json").write_text('{"runs": []}')
+    (results / "calibration_other-judge.json").write_text('{"ok": true}')
+    client = TestClient(create_app(svc))
+    assert client.get("/api/experiments/faults").json() == {"ok": True}
+    assert client.get("/api/experiments/calibration_other-judge").status_code == 200
+    for name in ("recorded_runs", "..%2F..%2F.env", "faults%0A", "unknown"):
+        assert client.get(f"/api/experiments/{name}").status_code == 404, name

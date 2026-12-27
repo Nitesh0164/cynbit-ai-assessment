@@ -11,7 +11,7 @@ This is independent assessment work. It is not an official Cynbit product, and i
 | Deliverable | Status |
 |---|---|
 | AI Opportunity Report | Research complete and verified; report not yet written |
-| Proof of concept | Built and tested: CLI, REST API, dashboard, 52-case test pack, 98 backend tests and 19 dashboard component tests |
+| Proof of concept | Built and tested: CLI, REST API, dashboard, 52-case test pack, 99 backend tests and 21 dashboard component tests |
 | Evaluation experiments | Run on live OpenAI models; results in [`results/`](results/) |
 | Technical Approach Report | Not started; design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Public repository with clean history | Local only until the final audit is approved |
@@ -70,9 +70,9 @@ uv run agentgauge serve
 | Command | What it does |
 |---|---|
 | `uv sync` | Installs the backend into `.venv` |
-| `uv run pytest -q` | 98 backend tests; no key needed. One is skipped unless RAGTruth has been downloaded |
+| `uv run pytest -q` | 99 backend tests; no key needed. One is skipped unless RAGTruth has been downloaded |
 | `uv run agentgauge run --mock` | Runs the 52-case pack against the scripted mock agent |
-| `npm --prefix frontend ci`, `test`, `run build` | Installs the dashboard, runs its 19 component tests, builds it |
+| `npm --prefix frontend ci`, `test`, `run build` | Installs the dashboard, runs its 21 component tests, builds it |
 | `uv run agentgauge serve` | API and dashboard at http://127.0.0.1:8000. Stop it with Ctrl+C |
 
 ### What you can see without an API key

@@ -143,7 +143,7 @@ research/
   SOURCES.md                    All sources with access method and limits
 ```
 
-Built in Phase 4: `src/agentgauge/`, `src/refagent/`, `frontend/`, `cases/`, `kb/`, `schemas/`, `config/`, `scripts/`, `tests/`. Phase 5 output: `results/` (live) and `results/mock/` (scripted). Planned: `reports/`. See `docs/ARCHITECTURE.md` sections 3 and 15.
+Built in Phase 4: `src/agentgauge/`, `src/refagent/`, `frontend/`, `cases/`, `kb/`, `schemas/`, `config/`, `scripts/`, `tests/`. Phase 5 output: `results/` (live) and `results/mock/` (scripted). `results/recorded_runs.json` holds eight complete live runs that load read-only without a key. Frontend component tests: `frontend/src/test/`. Planned: `reports/`. See `docs/ARCHITECTURE.md` sections 3 and 15.
 
 ## Budget state
 

@@ -316,7 +316,8 @@ def create_app(services: Services | None = None, local_interactive: bool = False
 
     @app.get("/api/experiments/{name}")
     def experiment(name: str, source: Literal["live", "mock"] = "live") -> dict:
-        if not _SAFE_NAME.match(name):
+        # Only experiment result files are served here, never any other file in the results folder.
+        if not _SAFE_NAME.fullmatch(name) or not (name in EXPERIMENT_NAMES or name.startswith("calibration_")):
             raise HTTPException(404, "Unknown experiment")
         folder = settings.results_dir / "mock" if source == "mock" else settings.results_dir
         path = folder / f"{name}.json"
