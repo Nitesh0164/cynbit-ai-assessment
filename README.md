@@ -6,15 +6,15 @@ This is independent assessment work. It is not an official Cynbit product, and i
 
 ## Status
 
-**Research, selection, design, implementation, evaluation experiments and quality hardening are complete.** The two written reports and the final pre-publication audit are still to come.
+**All deliverables are complete:** both reports, the proof of concept, the evaluation experiments and the final secret-leak audit. Start with the two reports in [`reports/`](reports/).
 
 | Deliverable | Status |
 |---|---|
-| AI Opportunity Report | Research complete and verified; report not yet written |
+| AI Opportunity Report | [reports/AI_Opportunity_Report.pdf](reports/AI_Opportunity_Report.pdf) |
 | Proof of concept | Built and tested: CLI, REST API, dashboard, 52-case test pack, 100 backend tests and 24 dashboard component tests |
-| Evaluation experiments | Run on live OpenAI models; results in [`results/`](results/) |
-| Technical Approach Report | Not started; design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Public repository with clean history | Local only until the final audit is approved |
+| Evaluation experiments | Run on live OpenAI models; results in [`results/`](results/), viewable in the dashboard without a key |
+| Technical Approach Report | [reports/Technical_Approach_Report.pdf](reports/Technical_Approach_Report.pdf); full design in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Repository | Git history of small commits; setup notes below, tested on Windows |
 
 ## Selected project
 

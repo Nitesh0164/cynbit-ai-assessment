@@ -43,8 +43,8 @@ The email gives no further evaluation criteria and no mandatory report template.
 | 4 | Implementation | Complete |
 | 5 | Evaluation experiments | Complete |
 | 5b | Quality hardening and verification (independent review, reruns, recorded results, frontend tests) | Complete |
-| 6 | Reports and documentation | Not started |
-| 7 | Security audit, then publication after approval | Not started |
+| 6 | Reports and documentation | Complete |
+| 7 | Security audit, then publication after approval | Audit complete; publication awaits approval |
 
 Work on one phase at a time. Do not start a later phase until the candidate asks for it. See `PLAN.md` for prioritised tasks.
 
@@ -143,7 +143,7 @@ research/
   SOURCES.md                    All sources with access method and limits
 ```
 
-Built in Phase 4: `src/agentgauge/`, `src/refagent/`, `frontend/`, `cases/`, `kb/`, `schemas/`, `config/`, `scripts/`, `tests/`. Phase 5 output: `results/` (live) and `results/mock/` (scripted). `results/recorded_runs.json` holds eight complete live runs that load read-only without a key. Frontend component tests: `frontend/src/test/`. Planned: `reports/`. See `docs/ARCHITECTURE.md` sections 3 and 15.
+Built in Phase 4: `src/agentgauge/`, `src/refagent/`, `frontend/`, `cases/`, `kb/`, `schemas/`, `config/`, `scripts/`, `tests/`. Phase 5 output: `results/` (live) and `results/mock/` (scripted). `results/recorded_runs.json` holds eight complete live runs that load read-only without a key. Frontend component tests: `frontend/src/test/`. Reports: `reports/*.pdf`, built from `reports/src/*.html` (see `reports/README.md`). See `docs/ARCHITECTURE.md` sections 3 and 15.
 
 ## Budget state
 

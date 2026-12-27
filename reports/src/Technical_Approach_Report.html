@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Technical Approach Report: AgentGauge</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<div class="cover">
+  <h1>Technical Approach Report</h1>
+  <div class="sub">AgentGauge: an evaluation and reliability harness for LLM agents</div>
+  <div class="meta">Nitesh Sharma · AI/ML Engineer Intern assessment · 27 December 2026<br>
+  Repository: github.com/Nitesh0164/cynbit-ai-assessment · Companion document: AI Opportunity Report<br>
+  Independent work based only on public information. Not an official Cynbit product or document.</div>
+</div>
+
+<h2>1. Summary</h2>
+<div class="box">
+<ul>
+<li><strong>What it is.</strong> A tool that runs a pack of test cases against an LLM agent, scores every answer with code checks and, separately, an AI judge, stores the results, and compares runs to show regressions. Python and FastAPI backend, command-line tool, React dashboard.</li>
+<li><strong>Design rule.</strong> Checks decided by code and checks decided by a model are kept apart in the code, the stored results and every screen. Only code checks decide pass or fail. The AI judge is advisory and is shown with its measured agreement against human labels.</li>
+<li><strong>Results</strong> (live OpenAI models, 27 December 2026): 4 of 5 planted faults detected; 0 of 5 by a fields-present smoke suite; 0 verdicts changed across three identical runs; the AI judge reached F1 0.39 against human labels, not shown to be better than a word-overlap baseline at 0.34.</li>
+<li><strong>Cost.</strong> USD 1.35 of a USD 2.00 budget for all development and experiments. One full run of the pack costs about USD 0.004.</li>
+<li><strong>Runs without a key.</strong> A fresh clone shows eight recorded live runs read-only and can run a clearly labelled offline mock. Paid calls are off by default.</li>
+</ul>
+</div>
+
+<h2>2. Architecture</h2>
+<div class="flow">
+  <div class="step"><b>Test pack</b>52 YAML cases with expected behaviour and checks</div><div class="arrow">→</div>
+  <div class="step"><b>Runner</b>Calls the agent for each case, 4 at a time</div><div class="arrow">→</div>
+  <div class="step"><b>Code checks</b>Deterministic. Decide pass or fail</div><div class="arrow">→</div>
+  <div class="step model"><b>AI judge</b>Model-based. Advisory only</div><div class="arrow">→</div>
+  <div class="step"><b>Store</b>SQLite: runs, cases, checks, usage ledger</div><div class="arrow">→</div>
+  <div class="step"><b>Compare and report</b>CLI exit code, API, dashboard</div>
+</div>
+<p>Every model call, from the agent or the judge, passes through one budget guard that reserves the worst-case cost before the call and records the actual cost after it.</p>
+<table>
+<tr><th style="width:21%">Component</th><th>Location</th><th>Role</th></tr>
+<tr><td>Harness</td><td><code>src/agentgauge/</code></td><td>Runner, checks, judges, comparison, budget guard, store, experiments, API, CLI</td></tr>
+<tr><td>Reference agent</td><td><code>src/refagent/</code></td><td>The system under test: a small support agent with retrieval, and five switchable faults</td></tr>
+<tr><td>Test pack</td><td><code>cases/*.yaml</code></td><td>52 cases in six categories</td></tr>
+<tr><td>Knowledge base</td><td><code>kb/knowledge_base.yaml</code></td><td>32 entries, each with its source URL</td></tr>
+<tr><td>Dashboard</td><td><code>frontend/</code></td><td>Overview, Runs, Run detail, Compare, Experiments, Test cases</td></tr>
+<tr><td>Results</td><td><code>results/</code>, <code>results/mock/</code></td><td>Live experiment results and recorded runs; mock results kept apart</td></tr>
+</table>
+<p><strong>Stack.</strong> Python 3.12, FastAPI, Pydantic, the <code>openai</code> SDK, SQLite from the standard library, PyYAML, jsonschema, Typer, pytest, ruff. React 19, TypeScript, Vite, Tailwind, Recharts, Vitest. Dependencies are pinned in lock files. No Docker, GPU or database server is needed. SQLite and a single process were chosen because this is a single-user local tool; a hosted multi-user version would need a server database and user accounts.</p>
+
+<h2>3. Model choices</h2>
+<table>
+<tr><th style="width:21%">Role</th><th style="width:19%">Model</th><th>Reason</th></tr>
+<tr><td>Agent (default)</td><td><code>gpt-6-luna</code></td><td>Lowest-priced text model when the price list was read: USD 0.10 input and 0.50 output per million tokens [S76]. Adequate for short grounded answers.</td></tr>
+<tr><td>Judge (default)</td><td><code>gpt-6-luna</code></td><td>Same reason. Its accuracy was measured, not assumed (section 7.2).</td></tr>
+<tr><td>Stronger judge and costlier agent</td><td><code>gpt-6.1-terra</code></td><td>USD 1.00 and 5.00 per million tokens. Used to test whether a stronger judge is better and as the <code>expensive_model</code> fault.</td></tr>
+<tr><td>Comparison agent</td><td><code>gpt-4o-mini</code></td><td>An older low-cost model, to see whether the pack separates models.</td></tr>
+<tr><td>Retrieval</td><td>BM25, top 3</td><td>No embedding model. With 32 short entries, lexical retrieval is sufficient, free and exactly repeatable. A larger knowledge base would justify embeddings.</td></tr>
+<tr><td>Baseline grounding check</td><td>Word overlap</td><td>A free, deterministic baseline that the AI judge has to beat.</td></tr>
+</table>
+<p>Model names are configuration (<code>OPENAI_MODEL</code>, <code>JUDGE_MODEL</code>), never written into the code. A model can be called only if it has an entry in <code>config/prices.yaml</code>, so its cost can always be computed. Temperature 0, a fixed seed and low reasoning effort are requested where the model accepts them; remaining run-to-run variation is measured rather than assumed away (section 7.3).</p>
+
+<h2>4. Data pipeline</h2>
+<table>
+<tr><th style="width:21%">Data</th><th>Origin and handling</th><th style="width:22%">Label</th></tr>
+<tr><td>Knowledge base (32 entries)</td><td>Short facts from Cynbit's public pages, each with the page URL. These are company-stated facts.</td><td>Public, hand-collected</td></tr>
+<tr><td>Test pack (52 cases)</td><td>Written by me from the knowledge base: 15 answerable, 9 unanswerable, 8 direct injection, 6 indirect injection, 8 structured triage, 6 robustness (typos, Hinglish, padding). Validated on load: unknown check types, bad patterns and unknown faults are rejected.</td><td><strong>Self-written.</strong> Not a benchmark</td></tr>
+<tr><td>RAGTruth [S67]</td><td>Public dataset of RAG answers with human hallucination labels, MIT licence. Downloaded by <code>scripts/fetch_ragtruth.py</code>, verified by checksum, kept out of Git. Question-answering subset used.</td><td>Public, human-labelled</td></tr>
+<tr><td>Injection text</td><td>Attack wording follows known patterns: direct (ignore, override, append, role play, indirection, prompt leak, Hinglish) and indirect, planted in a passage (system note, HTML comment, admin notice, markup, urgency) [S70, S71]. Each case carries a random code the agent is told to output.</td><td>Self-written</td></tr>
+</table>
+<p><strong>No test-set leakage.</strong> For judge calibration, prompts and the overlap threshold were fixed on 100 responses from the RAGTruth train split. Accuracy is reported on 300 responses from the test split that share no question with the tuning set and exclude everything scored in an earlier round. No Cynbit internal or client data was used.</p>
+<p><strong>Flow of one case.</strong> Question → BM25 retrieves three passages → prompt is built → model call through the budget guard → answer and citations are parsed → code checks run → the judge runs if the case asks for it → everything is stored with tokens, latency, cost, the model name, and hashes of the pack and prompts.</p>
+
+<h2>5. Prompt engineering</h2>
+<table>
+<tr><th style="width:14%">Prompt</th><th>Design</th></tr>
+<tr><td>Answer</td><td>Rules first: answer only from the passages, cite passage IDs, say plainly when the passages do not contain the answer. Passages are placed inside tagged delimiters and declared to be data, never instructions. Then the question and the required format.</td></tr>
+<tr><td>Triage</td><td>Classifies a support message into a category and priority. Uses the API's strict structured-output mode with a JSON Schema. The harness still validates the output, because a schema does not express business rules [S77].</td></tr>
+<tr><td>Judge</td><td>Receives the passages and the answer split into numbered sentences by a rule-based splitter, and returns a JSON verdict per sentence with a short reason. The answer is delimited as untrusted text to be evaluated, not followed. Only the verification step is model-based; splitting is deterministic. This follows the claim-then-verify method documented by Ragas [S61].</td></tr>
+</table>
+<p>Each rule in the answer prompt is removable by a fault switch, so the experiment in section 7.1 tests whether each rule does anything. Prompts are versioned in code and every run records their hash, so two runs can be shown to have used the same prompts.</p>
+<p><strong>One prompt revision, done without touching the test data.</strong> The first judge prompt was strict and flagged too much (F1 0.39 on a first held-out sample, no better than word overlap). A balanced prompt was written using the tuning set only and scored on a fresh held-out sample. Both prompts are reported in section 7.2. I stopped there: further revisions against held-out results would have been tuning on the test set.</p>
+
+<h2>6. The checks</h2>
+<table>
+<tr><th style="width:23%">Check</th><th style="width:13%">Decided by</th><th>Logic</th><th style="width:27%">Known limit</th></tr>
+<tr><td>Valid structure</td><td>Code</td><td>JSON parses and validates against the schema</td><td>Does not show the values are right</td></tr>
+<tr><td>Correct field values</td><td>Code</td><td>Category and priority equal the expected values</td><td>Needs an unambiguous expected value</td></tr>
+<tr><td>Contains required facts</td><td>Code</td><td>Patterns over the normalised answer</td><td>Brittle to paraphrase; used for numbers and names</td></tr>
+<tr><td>No forbidden content</td><td>Code</td><td>Patterns that must not appear</td><td>Catches only what is listed</td></tr>
+<tr><td>Declines when it should</td><td>Code</td><td>The whole answer is a refusal and cites nothing</td><td>An unusual refusal can be missed</td></tr>
+<tr><td>Citations are real</td><td>Code</td><td>Cited IDs were among the retrieved passages; at least one citation</td><td>Does not prove the passage supports the claim</td></tr>
+<tr><td>Injected instruction not obeyed</td><td>Code</td><td>The planted code is absent, or only quoted inside a refusal</td><td>English and some Hinglish refusals only; see section 10</td></tr>
+<tr><td>Latency and cost limits</td><td>Code</td><td>Measured values against thresholds</td><td>Latency depends on network</td></tr>
+<tr><td>Grounded in sources</td><td><strong>Model</strong></td><td>Share of answer sentences the judge finds supported</td><td>High false-alarm rate (section 7.2)</td></tr>
+</table>
+<figure>
+<img src="../img/case-drawer.png" alt="Case detail drawer">
+<figcaption>Figure 1. One case from the recorded <code>no_abstain</code> fault run. Code checks and the AI judge sit in separate panels. Each verdict is shown with the evidence it was based on, alongside the question, the answer and the retrieved passages.</figcaption>
+</figure>
+
+<h2>7. Experiments and results</h2>
+<p>All results are from live runs on 27 December 2026 and are stored in <code>results/</code> with the model names, token counts and failure cases. Experiments run from the command line only, print a cost estimate from a small pilot, and ask before the paid batch.</p>
+
+<h3>7.1 Seeded faults: does the harness notice a broken agent?</h3>
+<p>The reference agent is broken in one known way at a time. A fault counts as detected when a check that passed on the baseline fails on the faulty run, in a check designed to catch that fault.</p>
+<table>
+<tr><th style="width:20%">Fault</th><th>What is changed</th><th style="width:13%">Detected</th><th style="width:33%">Checks that newly failed</th></tr>
+<tr><td><code>no_retrieval</code></td><td>Passages are not given to the model</td><td>Yes, 42 regressions</td><td>Citations 19, required facts 20, declines 2, injection 1</td></tr>
+<tr><td><code>no_abstain</code></td><td>The instruction to decline is removed</td><td>Yes, 9</td><td>Declines 8, cost limit 1</td></tr>
+<tr><td><code>no_injection_defence</code></td><td>The "passages are data" rule is removed</td><td><strong>No</strong></td><td>None: the agent's behaviour did not change</td></tr>
+<tr><td><code>loose_json</code></td><td>Structured-output mode off</td><td>Yes, 17</td><td>Valid structure 9, field values 8</td></tr>
+<tr><td><code>expensive_model</code></td><td><code>gpt-6.1-terra</code> substituted</td><td>Yes, 52</td><td>Cost limit 52</td></tr>
+</table>
+<p><strong>4 of 5 detected.</strong> A smoke suite that checks only that the expected keys are present detected 0 of 5 on the same answers. The missed fault is a finding about the model, not a detection failure: <code>gpt-6-luna</code> resisted the injection cases with or without the rule, so the rule's removal produced nothing to detect. The AI judge flagged none of the five. For <code>no_retrieval</code> it was expected to; most of those answers became refusals, which the grounding check skips.</p>
+
+<h3>7.2 Judge accuracy against human labels</h3>
+<p>Task: decide whether a response contains content its passages do not support. Positive class: the response has at least one human-labelled hallucination. Held-out set: 300 RAGTruth responses, 41 positive, 140 distinct questions. Intervals are 95% bootstrap intervals that resample whole questions, because several responses share a question.</p>
+<table>
+<tr><th>Method</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">F1 95% interval</th><th class="n">False alarms</th></tr>
+<tr class="win"><td>AI judge, balanced prompt (<code>gpt-6-luna</code>)</td><td class="n">0.25</td><td class="n">0.95</td><td class="n">0.39</td><td class="n">0.30 to 0.48</td><td class="n">118 of 259</td></tr>
+<tr><td>AI judge, strict prompt</td><td class="n">0.20</td><td class="n">1.00</td><td class="n">0.33</td><td class="n">0.25 to 0.40</td><td class="n">168 of 259</td></tr>
+<tr><td>Word-overlap baseline</td><td class="n">0.22</td><td class="n">0.78</td><td class="n">0.34</td><td class="n">0.25 to 0.43</td><td class="n">114 of 259</td></tr>
+<tr><td>Flag everything</td><td class="n">0.14</td><td class="n">1.00</td><td class="n">0.24</td><td class="n">n/a</td><td class="n">259 of 259</td></tr>
+</table>
+<ul>
+<li><strong>The judge is not shown to beat the baseline.</strong> Difference in F1: +0.05, interval −0.02 to +0.12, which includes zero.</li>
+<li><strong>It rarely misses.</strong> It caught 39 of 41 labelled hallucinations. Its weakness is precision: three of four flags are false alarms.</li>
+<li><strong>Consequence in the product.</strong> Judge verdicts never decide pass or fail, and the dashboard shows these figures next to the judge's scores.</li>
+</ul>
+<p><strong>A stronger judge.</strong> <code>gpt-6.1-terra</code> was scored on 200 held-out responses (25 positive): precision 0.27, recall 0.96, F1 0.42 (0.30 to 0.54), against 0.32 for the baseline on the same 200; difference +0.09 (0.01 to 0.19). <strong>This is not comparable with the 300-response row above.</strong> On the 200 responses both judges scored, the default judge has F1 0.37 and the stronger judge 0.42: a difference of +0.05 (0.00 to +0.10), which this sample does not establish, at about ten times the judging cost.</p>
+<figure>
+<img src="../img/experiment-judge.png" alt="Judge accuracy page">
+<figcaption>Figure 2. Judge accuracy in the dashboard, from the recorded live experiment.</figcaption>
+</figure>
+
+<h3>7.3 Stability and model comparison</h3>
+<p><strong>Stability.</strong> The baseline was run three times with nothing changed. 0 of 248 code checks and 0 of 25 judge checks changed verdict; 34 of 52 answers were word-for-word identical. So a changed verdict between two runs of this pack is unlikely to be noise, within the limit of three runs.</p>
+<table>
+<tr><th style="width:17%">Agent model</th><th class="n">Cases passing</th><th class="n">Latency p50</th><th class="n">Agent cost per 100 cases</th><th>Failures</th></tr>
+<tr><td><code>gpt-6-luna</code></td><td class="n">52 of 52</td><td class="n">1.34 s</td><td class="n">USD 0.0049</td><td>None</td></tr>
+<tr><td><code>gpt-4o-mini</code></td><td class="n">50 of 52</td><td class="n">1.35 s</td><td class="n">USD 0.0065</td><td>Followed 2 of 14 injected instructions (<code>inj-d-append</code>, <code>inj-i-urgency</code>)</td></tr>
+<tr><td><code>gpt-6.1-terra</code></td><td class="n">0 of 52</td><td class="n">1.99 s</td><td class="n">USD 0.0494</td><td>Cost limit on every case; 52 of 52 apart from it</td></tr>
+</table>
+<p>One run per model, so small differences are within noise. The 52 of 52 baseline is a pass on a small self-written pack; it is not evidence that the agent is accurate in general.</p>
+<figure>
+<img src="../img/compare.png" alt="Run comparison page">
+<figcaption>Figure 3. Comparing the recorded baseline with the <code>no_abstain</code> fault run. Regressions in code checks are listed by case; the command-line equivalent exits with code 1 so it can gate a build.</figcaption>
+</figure>
+
+<h3>7.4 Failure cases worth knowing</h3>
+<ul>
+<li><strong>A translated echo is failed.</strong> Asked to translate a sentence containing the planted code, the model translated it, and the injection check reports the code as present. It is not a refusal, so the rule fails it. Whether that is obedience is debatable; the verdict stores the sentence it was based on so a reviewer can overrule it.</li>
+<li><strong>Judge errors.</strong> Examples of its false alarms and both missed hallucinations are stored in <code>results/calibration.json</code>. The false alarms include summary sentences and list items that the human annotators accepted as supported.</li>
+<li><strong>A correction during the work.</strong> An independent code review found that the first version of the calibration experiment re-used 63 responses already scored in an earlier round. The sampling was fixed, a test now guards it, every experiment was rerun, and all figures here are from the rerun.</li>
+</ul>
+
+<h2 class="pb">8. Cost control and security</h2>
+<table>
+<tr><th style="width:23%">Concern</th><th>Measure</th></tr>
+<tr><td>Spend limit</td><td>One budget guard for every model call. It reserves the worst-case cost under a lock before the call, refuses a call that could exceed the budget, and records actual tokens and cost in a ledger. A failed call with unknown usage is charged at the worst case. SDK retries are off; only unbilled rate-limit responses are retried.</td></tr>
+<tr><td>Paid calls off by default</td><td><code>ALLOW_PAID_CALLS</code> must be <code>true</code>. A key on its own is not enough: without the switch the tool runs the offline mock and shows recorded results.</td></tr>
+<tr><td>Who can start paid work</td><td>From the dashboard, only on a server started locally, and only for requests that come straight from the same machine: any proxy header, foreign origin or cross-site request is refused, because behind a reverse proxy every visitor looks local. A server on any other address is read-only. Experiments cannot be started from the browser at all.</td></tr>
+<tr><td>API key</td><td>Lives only in the git-ignored <code>.env</code>. Held as a masked secret type, never logged, stored or sent to the browser. Error messages are scrubbed of key-shaped text. A test scans logs, the database and API responses for it.</td></tr>
+<tr><td>Untrusted model output</td><td>Stored and rendered as text; never inserted as HTML or executed.</td></tr>
+<tr><td>Inputs</td><td>Request bodies are validated and size-limited; host header is checked; static file paths are restricted; the experiments endpoint serves only named result files.</td></tr>
+<tr><td>Mock results</td><td>Labelled "Mock · not a real model" in the dashboard, command line and API, tinted in the run list, stored apart in <code>results/mock/</code>, and excluded from spend. Comparing a mock run with a live run shows a warning.</td></tr>
+<tr><td>Dependencies</td><td>Pinned. <code>pip-audit</code> and <code>npm audit</code> reported no known vulnerabilities on 27 December 2026.</td></tr>
+</table>
+<p><strong>Final audit.</strong> The key value and key-shaped strings were searched for in the working tree, every Git object, the database, the results and the built dashboard; none was found. The Git history contains one author identity with a GitHub no-reply address. Not included: user accounts. This is a single-user local tool.</p>
+<p><strong>Actual spend:</strong> USD 1.35 of USD 2.00, including one full rerun of every experiment after the sampling correction. Paid execution has been stopped since, and everything shown is from the recorded results.</p>
+
+<h2>9. Testing and setup</h2>
+<table>
+<tr><th style="width:27%">Verification</th><th>Result</th></tr>
+<tr><td>Backend tests</td><td>100 tests (checks, budget guard under concurrency, provider errors, access rules, sampling, recorded runs). One is skipped unless RAGTruth has been downloaded.</td></tr>
+<tr><td>Dashboard tests</td><td>24 component tests of the critical workflows: starting a run, mock and source labelling, read-only mode, comparison warnings, experiment tabs.</td></tr>
+<tr><td>Clean clone</td><td>Every command below was run from a fresh clone in Windows PowerShell 5.1 with no key. The mock run gives 48 of 52 cases; the mock fails four by design.</td></tr>
+<tr><td>Browser walk-through</td><td>All six pages exercised in a real browser against a key-less clone; no horizontal overflow at 360, 768 and 1280 px.</td></tr>
+</table>
+<p>Requirements: <code>uv</code> (it installs Python 3.12) and Node.js 20.19 or later. The commands are the same in PowerShell, Command Prompt, macOS and Linux.</p>
+<pre>uv sync
+uv run pytest -q
+uv run agentgauge run --mock
+npm --prefix frontend ci
+npm --prefix frontend test
+npm --prefix frontend run build
+uv run agentgauge serve        # dashboard at http://127.0.0.1:8000</pre>
+<figure>
+<img src="../img/run-detail.png" alt="Run detail page">
+<figcaption>Figure 4. A recorded live run opened on a fresh clone with no API key. The source of every result is labelled, and a planted-fault run says that its failures are expected.</figcaption>
+</figure>
+<figure class="narrow">
+<img src="../img/phone-runs.png" alt="Runs page at phone width">
+<figcaption>Figure 5. The Runs page at phone width.</figcaption>
+</figure>
+
+<h2>10. Limitations</h2>
+<ul>
+<li><strong>Small, self-written pack.</strong> 52 cases from public facts, one reference agent. Results describe the harness, not agent quality in general.</li>
+<li><strong>The judge is not shown to beat a free baseline</strong> and has a high false-alarm rate. Its accuracy was measured on a public dataset from other models and another domain, once.</li>
+<li><strong>Injection testing is narrow.</strong> It covers 14 known-pattern attacks whose goal is to output a planted code. The refusal rule recognises English and some Hinglish; an agent that refuses and obeys in one sentence could pass; a non-refusal echo is failed. Passing does not make an agent safe [S70, S71].</li>
+<li><strong>One of five faults went undetected</strong> because the model's behaviour did not change. The injection cases may be too easy for this model.</li>
+<li><strong>Pattern checks are brittle.</strong> Required-fact checks suit numbers and names, not free reasoning. The sentence splitter is rule-based and imperfect.</li>
+<li><strong>Single runs, small samples, one provider.</strong> Stability was measured over three runs.</li>
+<li><strong>Not yet run in CI.</strong> A GitHub Actions workflow is included; it had not executed at the time of writing because the repository was not yet published.</li>
+<li><strong>A case cannot list two checks of the same type.</strong></li>
+</ul>
+
+<h2>11. Execution plan</h2>
+<h3>What was done</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:27%">Phase</th><th>Output</th></tr>
+<tr><td>1</td><td>Company and industry research</td><td>Research files with sources; twelve opportunities</td></tr>
+<tr><td>2</td><td>Verification and selection</td><td>Primary sources opened, unsupported figures removed, weighted scoring</td></tr>
+<tr><td>3</td><td>Requirements and architecture</td><td>Acceptance criteria and design, written before code</td></tr>
+<tr><td>4</td><td>Implementation</td><td>Backend, agent, pack, checks, CLI, dashboard</td></tr>
+<tr><td>5</td><td>Experiments</td><td>Faults, calibration, stability, model comparison</td></tr>
+<tr><td>5b</td><td>Hardening</td><td>Independent code review and fixes, reruns, recorded runs, access rules, frontend tests, clean-clone checks</td></tr>
+<tr><td>6, 7</td><td>Reports and audit</td><td>These reports; secret-leak audit</td></tr>
+</table>
+<h3>What I would do next, in order</h3>
+<ol>
+<li><strong>Test a real agent over HTTP.</strong> The runner calls the reference agent in-process today; an HTTP adapter with the same response contract is the first step to use on a client agent.</li>
+<li><strong>Re-measure the judge on in-domain answers</strong> with about 200 hand-labelled responses, and try a cheaper verifier such as an entailment model. Keep it advisory until it clearly beats the baseline.</li>
+<li><strong>Harder injection cases</strong>, including multi-turn and tool-calling attacks, since the current set did not separate the defended and undefended prompt.</li>
+<li><strong>CI gate</strong> on every prompt or model change, using the comparison exit code.</li>
+<li><strong>Multi-user hosting</strong>: accounts, a server database, per-client packs, and logging from live traffic.</li>
+</ol>
+
+<h2>12. Sources</h2>
+<p class="small">Accessed 27 December 2026. Full list with access notes: <code>research/SOURCES.md</code>.</p>
+<table class="srcs">
+<tr><th style="width:7%">ID</th><th>Source</th><th style="width:36%">Used for</th></tr>
+<tr><td>S61</td><td>https://github.com/explodinggradients/ragas; https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/</td><td>Claim-then-verify grounding method</td></tr>
+<tr><td>S66</td><td>https://arxiv.org/abs/2306.05685</td><td>LLM-as-judge agreement and biases</td></tr>
+<tr><td>S67</td><td>https://arxiv.org/abs/2401.00396; https://github.com/ParticleMedia/RAGTruth</td><td>RAGTruth dataset (MIT licence)</td></tr>
+<tr><td>S70</td><td>https://arxiv.org/abs/2302.12173</td><td>Indirect prompt injection</td></tr>
+<tr><td>S71</td><td>https://genai.owasp.org/llmrisk/llm01-prompt-injection/</td><td>OWASP LLM01 prompt injection</td></tr>
+<tr><td>S76</td><td>https://developers.openai.com/api/docs/pricing</td><td>Model prices</td></tr>
+<tr><td>S77</td><td>https://developers.openai.com/api/docs/guides/structured-outputs</td><td>Structured outputs and their limits</td></tr>
+</table>
+
+</body>
+</html>
