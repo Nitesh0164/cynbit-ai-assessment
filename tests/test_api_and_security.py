@@ -1,0 +1,97 @@
+import re
+import subprocess
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from agentgauge.api.app import create_app
+from agentgauge.config import Settings
+from agentgauge.services import build_services
+from agentgauge.store import Store
+
+ROOT = Path(__file__).resolve().parents[1]
+FAKE_KEY = "sk-test-0123456789abcdefghijklmnopqrstuv"
+
+
+@pytest.fixture
+def client(svc) -> TestClient:
+    return TestClient(create_app(svc))
+
+
+def wait_done(client: TestClient, run_id: str) -> dict:
+    for _ in range(200):
+        run = client.get(f"/api/runs/{run_id}").json()
+        if run["status"] not in ("queued", "running"):
+            return run
+        time.sleep(0.05)
+    raise AssertionError("run did not finish")
+
+
+def test_health_and_config(client):
+    assert client.get("/api/health").json() == {"status": "ok"}
+    config = client.get("/api/config").json()
+    assert config["mode"] == "mock" and "no_abstain" in config["faults"]
+
+
+def test_run_lifecycle_and_compare(client):
+    started = client.post("/api/runs", json={"judge": "overlap", "categories": ["structured"]})
+    assert started.status_code == 202
+    base = wait_done(client, started.json()["run_id"])
+    assert base["status"] == "done" and base["done_cases"] == base["total_cases"] == 8
+    faulty = client.post("/api/runs", json={"judge": "overlap", "categories": ["structured"], "faults": ["loose_json"]})
+    cand = wait_done(client, faulty.json()["run_id"])
+    report = client.get("/api/compare", params={"base": base["id"], "candidate": cand["id"]}).json()
+    assert len(report["regressions"]["deterministic"]) > 0
+    rows = client.get(f"/api/runs/{cand['id']}/cases").json()["cases"]
+    assert any(r["status"]["deterministic"] == "fail" for r in rows)
+    detail = client.get(f"/api/runs/{cand['id']}/cases/{rows[0]['case_id']}").json()
+    assert all(c["kind"] == "deterministic" for c in detail["deterministic_checks"])
+    assert all(c["kind"] == "model" for c in detail["model_checks"])
+
+
+def test_bad_requests(client):
+    assert client.post("/api/runs", json={"faults": ["nope"]}).status_code == 422
+    assert client.post("/api/runs", json={"judge": "magic"}).status_code == 422
+    assert client.get("/api/runs/does-not-exist").status_code == 404
+    assert client.get("/api/experiments/..%2f..%2fsecrets").status_code == 404
+    assert client.post("/api/agent/ask", json={"question": ""}).status_code == 422
+
+
+def test_agent_endpoints(client):
+    answer = client.post("/api/agent/ask", json={"question": "How much does the BitElevate programme cost?"}).json()
+    assert "3,999" in answer["answer"] and answer["citations"] == ["kb-012"]
+    triage = client.post("/api/agent/triage", json={"message": "I paid twice, refund one payment today"}).json()
+    assert triage["structured"]["category"] == "billing"
+
+
+def test_demo_mode_is_read_only(tmp_path):
+    settings = Settings(demo_mode=True, results_dir=tmp_path, frontend_dist=tmp_path / "dist")
+    client = TestClient(create_app(build_services(settings, Store(":memory:"))))
+    assert client.get("/api/config").json()["mode"] == "mock"
+    assert client.post("/api/runs", json={}).status_code == 403
+    assert client.post("/api/agent/ask", json={"question": "hi there"}).status_code == 403
+
+
+def test_key_never_appears_in_api_output_or_repr(tmp_path):
+    settings = Settings(openai_api_key=FAKE_KEY, force_mock=True, results_dir=tmp_path, frontend_dist=tmp_path / "dist")
+    assert FAKE_KEY not in repr(settings) and FAKE_KEY not in str(settings.model_dump())
+    client = TestClient(create_app(build_services(settings, Store(":memory:"))))
+    for path in ("/api/config", "/api/budget", "/api/runs", "/api/cases", "/api/health"):
+        assert FAKE_KEY not in client.get(path).text
+    assert client.get("/api/config").json()["key_configured"] is True
+
+
+def test_no_secret_shaped_strings_in_tracked_files():
+    listed = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=False)
+    if listed.returncode != 0:
+        pytest.skip("not a git checkout")
+    pattern = re.compile(r"sk-(?:proj-)?[A-Za-z0-9_\-]{32,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}")
+    assert ".env" not in listed.stdout.split()
+    for name in listed.stdout.split("\n"):
+        path = ROOT / name
+        if not name or not path.is_file() or path.suffix in (".png", ".jpg", ".ico", ".lock"):
+            continue
+        for match in pattern.findall(path.read_text(encoding="utf-8", errors="ignore")):
+            assert match == FAKE_KEY, f"secret-shaped string in {name}"
