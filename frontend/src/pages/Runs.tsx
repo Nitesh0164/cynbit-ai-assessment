@@ -36,7 +36,8 @@ function NewRun({ config, onStarted }: { config: Config; onStarted: (id: string)
       </p>
       <div className="mt-4 grid gap-5 md:grid-cols-3">
         <fieldset>
-          <legend className="text-sm font-medium">Seed a fault (optional)</legend>
+          <legend className="text-sm font-medium">Break the agent on purpose (optional)</legend>
+          <p className="mt-1 text-xs text-muted">Leave all of these unticked for a normal baseline run. Each one plants a known fault, to see whether the checks catch it.</p>
           <div className="mt-2 space-y-1.5">
             {Object.entries(config.faults).map(([name, description]) => (
               <label key={name} className="flex items-start gap-2 text-sm">
@@ -73,8 +74,13 @@ function NewRun({ config, onStarted }: { config: Config; onStarted: (id: string)
             Label (optional)
             <input className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. after prompt change" />
           </label>
+          {faults.length > 0 && (
+            <Notice tone="warn">
+              <strong>This is not a baseline run.</strong> The agent will be deliberately broken ({faults.join(", ")}), so failures are expected.
+            </Notice>
+          )}
           <Button onClick={start} disabled={busy}>
-            {busy ? "Starting…" : "Start run"}
+            {busy ? "Starting…" : faults.length > 0 ? "Start run with planted faults" : "Start run"}
           </Button>
         </div>
       </div>

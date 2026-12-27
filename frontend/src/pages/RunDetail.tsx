@@ -182,6 +182,14 @@ export default function RunDetail() {
           <SourceNotice run={run} />
         </div>
       )}
+      {run.faults.length > 0 && (
+        <div className="mb-6">
+          <Notice tone="warn">
+            <strong>Planted-fault run: failures are expected.</strong> The agent was deliberately broken for this run ({run.faults.join(", ")}). It shows whether the checks catch a known
+            fault; it is not a measure of the agent’s normal behaviour.
+          </Notice>
+        </div>
+      )}
       {active && (
         <div className="mb-6">
           <Notice>

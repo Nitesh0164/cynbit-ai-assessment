@@ -37,9 +37,25 @@ describe("starting a run", () => {
     await user.click(screen.getByRole("checkbox", { name: /no_abstain/ }));
     await user.selectOptions(screen.getByLabelText(/Groundedness judge/), "overlap");
     await user.type(screen.getByLabelText(/Label/), "after prompt change");
-    await user.click(screen.getByRole("button", { name: "Start run" }));
+    expect(screen.getByText(/This is not a baseline run/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Start run with planted faults" }));
     expect(await screen.findByText("run detail page")).toBeInTheDocument();
     expect(calls.find((c) => c.key === "POST /runs")?.body).toEqual({ faults: ["no_abstain"], judge: "overlap", categories: [], label: "after prompt change" });
+  });
+
+  it("starts a baseline with no faults unless one is ticked, and says so when one is", async () => {
+    const calls = fakeApi({ "GET /runs": { runs: [] }, "POST /runs": { run_id: "new-run", estimated_cost_usd: 0 } });
+    renderRuns();
+    const user = userEvent.setup();
+    expect(screen.queryByText(/This is not a baseline run/)).not.toBeInTheDocument();
+    const box = screen.getByRole("checkbox", { name: /loose_json/ });
+    await user.click(box);
+    expect(screen.getByText(/This is not a baseline run/)).toHaveTextContent("loose_json");
+    await user.click(box);
+    expect(screen.queryByText(/This is not a baseline run/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Start run" }));
+    await screen.findByText("run detail page");
+    expect(calls.find((c) => c.key === "POST /runs")?.body).toMatchObject({ faults: [] });
   });
 
   it("says a mock run is not a real model before it is started", async () => {
@@ -191,6 +207,16 @@ describe("inspecting a run", () => {
     renderDetail(run({ result_source: "recorded" }));
     expect(await screen.findByText(/Recorded live run\./)).toBeInTheDocument();
     expect(screen.queryByText(/Mock results/)).not.toBeInTheDocument();
+  });
+
+  it("marks a planted-fault run so its failures are not read as a regression", async () => {
+    const first = renderDetail(run({ faults: ["no_retrieval", "no_injection_defence"], label: "Manual Baseline Test" }));
+    expect(await screen.findByText(/Planted-fault run: failures are expected/)).toBeInTheDocument();
+    expect(screen.getByText(/no_retrieval, no_injection_defence/)).toBeInTheDocument();
+    first.unmount();
+    renderDetail();
+    await screen.findByRole("heading", { name: "Checked by code", level: 2 });
+    expect(screen.queryByText(/Planted-fault run/)).not.toBeInTheDocument();
   });
 
   it("shows why a run stopped", async () => {
