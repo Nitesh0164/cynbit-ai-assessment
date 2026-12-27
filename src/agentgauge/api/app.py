@@ -25,7 +25,7 @@ from agentgauge.summary import case_status, summarise
 from refagent.agent import FAULTS, AgentConfig, ReferenceAgent
 
 EXPERIMENT_NAMES = ("faults", "calibration", "stability", "models")
-_SAFE_NAME = re.compile(r"^[a-z0-9_]+$")
+_SAFE_NAME = re.compile(r"^[a-z0-9_-]+$")
 
 
 class RunRequest(BaseModel):
