@@ -1,0 +1,20 @@
+# Price per one million tokens, in US dollars.
+#
+# Live prices were read from https://developers.openai.com/api/docs/pricing on 27 December 2026
+# (standard tier, short context). Check them against the current page before relying on cost figures.
+# A model that is not listed here cannot be called: the budget guard refuses it.
+#
+# The two "mock" entries are simulated prices for the offline provider. They let the cost check and
+# the cost columns work in tests. Mock usage is never counted against the budget.
+
+models:
+  gpt-6-luna:    {input: 0.10, output: 0.50}
+  gpt-5.6-luna:  {input: 0.20, output: 1.20}
+  gpt-5.4-nano:  {input: 0.20, output: 1.25}
+  gpt-4o-mini:   {input: 0.15, output: 0.60}
+  gpt-6.1-terra: {input: 1.00, output: 5.00}
+  gpt-6.2-sol:   {input: 2.00, output: 10.00}
+  gpt-5.6-terra: {input: 2.00, output: 12.00}
+
+  mock-small:    {input: 0.10, output: 0.50}
+  mock-large:    {input: 2.00, output: 10.00}

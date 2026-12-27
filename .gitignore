@@ -18,3 +18,10 @@ models/
 *.joblib
 .DS_Store
 Thumbs.db
+
+# Local run data and build output
+data/
+node_modules/
+frontend/dist/
+.ruff_cache/
+*.log
