@@ -9,7 +9,15 @@ from __future__ import annotations
 
 import threading
 
-from openai import APIError, BadRequestError, OpenAI
+from openai import (
+    APIError,
+    AuthenticationError,
+    BadRequestError,
+    NotFoundError,
+    OpenAI,
+    PermissionDeniedError,
+    RateLimitError,
+)
 
 from agentgauge.providers.base import LLMResult, Message, ProviderError
 
@@ -61,6 +69,14 @@ class OpenAIProvider:
                 if named is None:
                     raise ProviderError(f"OpenAI rejected the request: {_short(exc)}", billable=False) from None
                 self._reject(model, named)
+            except (AuthenticationError, PermissionDeniedError, NotFoundError) as exc:
+                # Wrong key, no access, or unknown model: nothing was processed and no retry can help.
+                raise ProviderError(f"OpenAI refused the request: {_short(exc)}", billable=False, fatal=True) from None
+            except RateLimitError as exc:
+                if "insufficient_quota" in str(getattr(exc, "code", "")) + str(exc):
+                    message = "The OpenAI account has no remaining quota. Add credit, then run again."
+                    raise ProviderError(message, billable=False, fatal=True) from None
+                raise ProviderError(f"OpenAI rate limit: {_short(exc)}", billable=False) from None
             except APIError as exc:
                 raise ProviderError(f"OpenAI call failed: {_short(exc)}") from None
         else:

@@ -93,3 +93,43 @@ def test_canary_differs_between_runs(svc):
         run = svc.runner.run(svc.run_config(judge="none"), cases, pack.hash)
         inputs.add(svc.store.case_results(run["id"])[0]["input"])
     assert len(inputs) == 2 and all("{canary}" not in i for i in inputs)
+
+
+def test_quota_exhaustion_stops_the_run_and_is_not_charged(svc):
+    from agentgauge.providers.base import ProviderError
+
+    calls = []
+
+    class NoQuota:
+        name = "fake-live"
+        simulated = False
+
+        def complete(self, model, messages, max_output_tokens, json_schema=None):
+            calls.append(1)
+            raise ProviderError("The OpenAI account has no remaining quota.", billable=False, fatal=True)
+
+    svc.guard.provider = NoQuota()
+    pack = svc.pack()
+    run = svc.runner.run(svc.run_config(judge="none"), pack.cases, pack.hash)
+    assert run["status"] == "failed" and "quota" in run["error"]
+    assert len(calls) <= svc.settings.concurrency  # stopped at once, not after 52 failures
+    assert svc.store.spent() == 0
+
+
+def test_ordinary_provider_error_fails_the_case_but_not_the_run(svc):
+    from agentgauge.providers.base import ProviderError
+
+    class Flaky:
+        name = "fake-live"
+        simulated = True
+
+        def complete(self, model, messages, max_output_tokens, json_schema=None):
+            raise ProviderError("timeout")
+
+    svc.guard.provider = Flaky()
+    pack = svc.pack()
+    cases = pack.select(ids=["ans-fee", "ans-remote"])
+    run = svc.runner.run(svc.run_config(judge="none"), cases, pack.hash)
+    assert run["status"] == "done"
+    checks = svc.store.check_results(run["id"])
+    assert [c["passed"] for c in checks if c["check_name"] == "agent_call"] == [False, False]

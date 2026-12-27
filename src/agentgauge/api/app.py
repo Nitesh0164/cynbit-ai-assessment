@@ -11,7 +11,7 @@ import re
 import threading
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -25,6 +25,7 @@ from agentgauge.summary import case_status, summarise
 from refagent.agent import FAULTS, AgentConfig, ReferenceAgent
 
 EXPERIMENT_NAMES = ("faults", "calibration", "stability", "models")
+LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
 _SAFE_NAME = re.compile(r"^[a-z0-9_-]+$")
 
 
@@ -57,9 +58,13 @@ def create_app(services: Services | None = None) -> FastAPI:
         if unknown:
             raise HTTPException(422, f"Unknown fault flags: {unknown}")
 
-    def read_only() -> None:
+    def read_only(request: Request) -> None:
         if settings.demo_mode:
             raise HTTPException(403, "This is a read-only demo. Clone the repository to run it yourself.")
+        # Paid calls can be started only from the machine the server runs on, never from a remote browser.
+        host = request.client.host if request.client else ""
+        if settings.live and host not in LOCAL_HOSTS:
+            raise HTTPException(403, "Live runs can be started only from the machine running AgentGauge.")
 
     def run_view(run: dict) -> dict:
         return {**run, "summary": summarise(svc.store, run["id"])}
@@ -112,8 +117,8 @@ def create_app(services: Services | None = None) -> FastAPI:
         }
 
     @app.post("/api/runs", status_code=202)
-    def start_run(body: RunRequest) -> dict:
-        read_only()
+    def start_run(body: RunRequest, request: Request) -> dict:
+        read_only(request)
         check_faults(body.faults)
         unknown = sorted(set(body.categories) - set(CATEGORIES))
         if unknown:
@@ -220,8 +225,8 @@ def create_app(services: Services | None = None) -> FastAPI:
         }
 
     @app.post("/api/runs/{run_id}/cancel")
-    def cancel_run(run_id: str) -> dict:
-        read_only()
+    def cancel_run(run_id: str, request: Request) -> dict:
+        read_only(request)
         get_run_or_404(run_id)
         event = cancels.get(run_id)
         if event is None:
@@ -266,14 +271,14 @@ def create_app(services: Services | None = None) -> FastAPI:
             raise HTTPException(502, str(exc)) from None
 
     @app.post("/api/agent/ask")
-    def agent_ask(body: AskRequest) -> dict:
-        read_only()
+    def agent_ask(body: AskRequest, request: Request) -> dict:
+        read_only(request)
         check_faults(body.faults)
         return call_agent(agent(body.faults).ask, body.question)
 
     @app.post("/api/agent/triage")
-    def agent_triage(body: TriageRequest) -> dict:
-        read_only()
+    def agent_triage(body: TriageRequest, request: Request) -> dict:
+        read_only(request)
         check_faults(body.faults)
         return call_agent(agent(body.faults).triage, body.message)
 

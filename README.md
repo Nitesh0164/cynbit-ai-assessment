@@ -11,7 +11,7 @@ This is independent assessment work. It is not an official Cynbit product, and i
 | Deliverable | Status |
 |---|---|
 | AI Opportunity Report | Research complete and verified; report not yet written |
-| Proof of concept | Built and tested: CLI, REST API, dashboard, 52-case test pack, 57 automated tests |
+| Proof of concept | Built and tested: CLI, REST API, dashboard, 52-case test pack, 62 automated tests |
 | Evaluation experiments | Run on live OpenAI models; results in [`results/`](results/) |
 | Technical Approach Report | Not started; design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Public repository with clean history | Local only until the final audit is approved |
@@ -57,7 +57,7 @@ Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you)
 
 ```bash
 uv sync                          # install the backend
-uv run pytest -q                 # 57 tests, no API key needed
+uv run pytest -q                 # 62 tests, no API key needed
 uv run agentgauge run --mock     # run the test pack against the scripted mock agent
 
 cd frontend && npm ci && npm run build && cd ..

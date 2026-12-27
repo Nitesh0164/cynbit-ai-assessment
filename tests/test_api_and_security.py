@@ -95,3 +95,37 @@ def test_no_secret_shaped_strings_in_tracked_files():
             continue
         for match in pattern.findall(path.read_text(encoding="utf-8", errors="ignore")):
             assert match == FAKE_KEY, f"secret-shaped string in {name}"
+
+
+def test_live_mode_refuses_paid_calls_from_a_remote_browser(tmp_path):
+    settings = Settings(
+        openai_api_key=FAKE_KEY, openai_model="mock-small", results_dir=tmp_path, frontend_dist=tmp_path / "dist"
+    )
+    assert settings.live
+    services = build_services(settings.model_copy(update={"force_mock": True}), Store(":memory:"))
+    services.settings = settings  # live settings, but the provider stays the offline mock
+    app = create_app(services)
+    remote = TestClient(app, client=("203.0.113.9", 50000))
+    assert remote.post("/api/runs", json={"judge": "none"}).status_code == 403
+    assert remote.post("/api/agent/ask", json={"question": "What is the fee?"}).status_code == 403
+    assert remote.get("/api/runs").status_code == 200
+    local = TestClient(app, client=("127.0.0.1", 50000))
+    assert (
+        local.post("/api/agent/ask", json={"question": "How much does the BitElevate programme cost?"}).status_code
+        == 200
+    )
+
+
+def test_cli_exit_codes(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from agentgauge import cli
+
+    monkeypatch.setattr(cli, "_services", lambda mock: build_services(Settings(force_mock=True), Store(":memory:")))
+    runner = CliRunner()
+    assert runner.invoke(cli.app, ["run", "--mock", "--judge", "none", "--categories", "structured"]).exit_code == 0
+    # The scripted mock fails known robustness cases, so --strict must report it.
+    assert (
+        runner.invoke(cli.app, ["run", "--mock", "--judge", "none", "--categories", "robustness", "--strict"]).exit_code
+        == 1
+    )

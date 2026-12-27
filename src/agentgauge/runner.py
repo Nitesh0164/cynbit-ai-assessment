@@ -117,6 +117,10 @@ class Runner:
                 cancel.set()
                 return
             except ProviderError as exc:
+                if exc.fatal:
+                    stop_reason.append(str(exc))
+                    cancel.set()
+                    return
                 response["error"] = str(exc)
             response["latency_ms"] = (time.perf_counter() - started) * 1000
 
@@ -137,6 +141,10 @@ class Runner:
                 cancel.set()
                 return
             except ProviderError as exc:
+                if exc.fatal:
+                    stop_reason.append(str(exc))
+                    cancel.set()
+                    return
                 # A judge failure must not lose the deterministic results; rerun without the judge.
                 ctx.judge = None
                 checks = run_checks(ctx, case.checks)

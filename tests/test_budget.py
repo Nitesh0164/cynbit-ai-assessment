@@ -84,3 +84,32 @@ def test_rejected_request_is_not_charged():
     with pytest.raises(ProviderError):
         g.call("agent", "m", MESSAGES, 100)
     assert g.spent == 0
+
+
+def test_concurrent_calls_never_exceed_the_budget():
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    class SlowLive(FakeLive):
+        def complete(self, model, messages, max_output_tokens, json_schema=None):
+            time.sleep(0.01)  # hold the reservation while other threads try to reserve
+            return super().complete(model, messages, max_output_tokens, json_schema)
+
+    provider = SlowLive()
+    g = guard(provider, budget=0.003)  # room for about ten calls of 0.0003
+    refused = []
+    lock = threading.Lock()
+
+    def one(_):
+        try:
+            g.call("agent", "m", MESSAGES, 100)
+        except BudgetExceeded:
+            with lock:
+                refused.append(1)
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        list(pool.map(one, range(64)))
+    assert g.spent <= 0.003
+    assert refused and provider.calls + len(refused) == 64
+    assert g.remaining >= 0

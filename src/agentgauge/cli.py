@@ -70,8 +70,12 @@ def run(
     limit: int = typer.Option(0, help="Run only the first N selected cases."),
     label: str = typer.Option("", help="Label stored with the run."),
     mock: bool = typer.Option(False, "--mock", help="Force the offline scripted provider."),
+    strict: bool = typer.Option(False, "--strict", help="Exit with code 1 if any code check fails."),
 ) -> None:
-    """Run the test pack against the reference agent."""
+    """Run the test pack against the reference agent.
+
+    Exit codes: 0 finished, 1 a code check failed (with --strict), 2 the run could not finish.
+    """
     svc = _services(mock)
     try:
         pack = svc.pack()
@@ -90,6 +94,8 @@ def run(
     _echo(f"\nBudget: spent ${b['spent_usd']:.4f} of ${b['budget_usd']:.2f}")
     if result["status"] != "done":
         raise typer.Exit(2)
+    if strict and summarise(svc.store, result["id"])["deterministic"]["failed"]:
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -167,6 +173,10 @@ def experiment(
 def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
     """Start the API and dashboard."""
     import uvicorn
+
+    if host not in ("127.0.0.1", "localhost", "::1") and get_settings().live:
+        _echo("Refusing to expose live mode on a public address. Set DEMO_MODE=true for a read-only server.")
+        raise typer.Exit(2)
 
     uvicorn.run("agentgauge.api.app:create_app", host=host, port=port, factory=True)
 
