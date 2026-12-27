@@ -1,0 +1,134 @@
+# Knowledge base for the reference support agent.
+#
+# Every entry restates what Cynbit Technologies says on its own public website, read on
+# 27 December 2026. These are company-stated claims, not independently verified facts.
+# The entries exist to give the reference agent something realistic to answer from.
+# This is independent assessment work and not an official Cynbit knowledge base.
+
+- id: kb-001
+  source_url: https://cynbit.in
+  text: Cynbit Technologies is an AI automation and software solutions company based in Jaipur, Rajasthan, India. It builds autonomous AI agents, custom software and scalable business platforms.
+
+- id: kb-002
+  source_url: https://cynbit.in/contact
+  text: The Cynbit headquarters is at 32/115 Pratap Nagar, Jaipur, Rajasthan 302033. Jaipur is described as the core engineering hub, and the company serves clients globally.
+
+- id: kb-003
+  source_url: https://cynbit.in/services
+  text: Cynbit offers three service lines. They are the AI automation suite, custom IT services, and digital marketing.
+
+- id: kb-004
+  source_url: https://cynbit.in/services
+  text: The AI automation suite includes autonomous agents that manage leads and coordination, LLM automation of manual data entry and document handling, AI voice agents, and AI stack integration into existing SaaS products.
+
+- id: kb-005
+  source_url: https://cynbit.in/services
+  text: Custom IT services cover full-stack web and mobile development, backend systems, cloud infrastructure on AWS and Azure, and legacy migration of monoliths into distributed systems.
+
+- id: kb-006
+  source_url: https://cynbit.in/services
+  text: Digital marketing services cover performance ads on Google and Meta, technical SEO, CRM automation, and funnel optimization with landing pages.
+
+- id: kb-007
+  source_url: https://cynbit.in/products
+  text: Cynbit has three software products. They are Cynbit Studio, TenantEase and Revio.
+
+- id: kb-008
+  source_url: https://cynbit.in/products
+  text: Cynbit Studio is a learning and career platform for students and developers. It lists placement assessment, AI coding missions, AI code evaluation, AI mentor support, AI mock interviews, an AI resume engine and a job matcher.
+
+- id: kb-009
+  source_url: https://cynbit.in/products
+  text: TenantEase is a property and tenant management platform. It lists automatic rent reminders, a payment audit, unit tracking, tenant profiles with ID verification, and a dashboard of occupancy and revenue trends.
+
+- id: kb-010
+  source_url: https://cynbit.in/products
+  text: Revio is a reputation management product. It lists review sync across Google, social media and industry sites, an AI response engine, sentiment intelligence, crisis detection and multi-location control.
+
+- id: kb-011
+  source_url: https://cynbit.in/bitelevate
+  text: BitElevate is a 60-day, 100% remote software engineering internship for students and graduates. Interns learn by building real projects, fixing bugs, writing tests and shipping code.
+
+- id: kb-012
+  source_url: https://cynbit.in/bitelevate
+  text: The BitElevate programme has a one-time fee of ₹3,999. It is described as all-inclusive, with no hidden costs and no recurring subscriptions.
+
+- id: kb-013
+  source_url: https://cynbit.in/bitelevate
+  text: BitElevate payments are made through the Cashfree payment gateway, which accepts UPI, cards and net banking. Login credentials are emailed after the payment settles.
+
+- id: kb-014
+  source_url: https://cynbit.in/bitelevate
+  text: BitElevate asks for a flexible 1.5 to 2 hours of work each day, with asynchronous hours. A 14-day semester exam freeze lets an intern pause the sprint during exams.
+
+- id: kb-015
+  source_url: https://cynbit.in/bitelevate
+  text: BitElevate has six industry labs. They are the Full Stack SaaS Lab, the Python Backend Lab, the AI and Vector Intelligence Lab, the Frontend Ops Dashboard Lab, the QA and Automation Lab, and the UI/UX and Design Systems Lab.
+
+- id: kb-016
+  source_url: https://cynbit.in/bitelevate
+  text: The BitElevate curriculum runs for 8 weeks. Week 1 covers setup and a first pull request, week 2 covers bug hunting and tests, weeks 3 and 4 cover JWT, RBAC and relational schemas, weeks 5 and 6 cover Redis caching and async queues, and weeks 7 and 8 cover Docker, CI/CD, a security audit and a capstone.
+
+- id: kb-017
+  source_url: https://cynbit.in/bitelevate
+  text: The BitElevate fee includes a production-style GitHub repository, 60 daily sprint tasks, line-by-line pull request feedback from mentors, 60 War Room incident challenges, system design and interview preparation, and an official acceptance letter and NOC.
+
+- id: kb-018
+  source_url: https://cynbit.in/bitelevate
+  text: BitElevate graduates receive a certificate with a public QR code for verification. Cynbit describes the certificate as ISO 9001:2015 verified and accepted for college credit.
+
+- id: kb-019
+  source_url: https://cynbit.in/bitelevate
+  text: Top BitElevate performers are fast-tracked for paid Cynbit engineering roles through a pre-placement offer track.
+
+- id: kb-020
+  source_url: https://cynbit.in/bitelevate
+  text: The Full Stack SaaS Lab is built around a project called SprintPulse. Its stack is Next.js 15, React 19, FastAPI, PostgreSQL, Tailwind CSS and Docker.
+
+- id: kb-021
+  source_url: https://cynbit.in/internship
+  text: The 2026 Student Engineering Lab application form evaluates students on their academic profile. No technical assessment is required for applications made through that form.
+
+- id: kb-022
+  source_url: https://cynbit.in/services
+  text: Cynbit lists TypeScript, Python, Go, Rust, Java and C++ as languages, and React, Next.js, NestJS, FastAPI, Django and Tailwind as frameworks.
+
+- id: kb-023
+  source_url: https://cynbit.in/services
+  text: For AI and data work Cynbit lists OpenAI, LangChain, PyTorch, TensorFlow, Pinecone and Spark. For cloud and operations it lists AWS, Azure, Docker, Kubernetes, Terraform and CI/CD.
+
+- id: kb-024
+  source_url: https://cynbit.in
+  text: Cynbit follows a six-step delivery process. The steps are discovery and audit, strategy and blueprinting, high-fidelity design, technical implementation, a quality and integrity check, and deployment and evolution.
+
+- id: kb-025
+  source_url: https://cynbit.in/careers
+  text: The Cynbit careers page lists 20 live openings, made up of 12 internships and 8 full-time roles. Roles are listed as Remote or Jaipur.
+
+- id: kb-026
+  source_url: https://cynbit.in/careers
+  text: Job applications to Cynbit are reviewed within 48 hours by its lead technical architects.
+
+- id: kb-027
+  source_url: https://cynbit.in/careers/ai-ml-engineer-intern
+  text: The AI/ML Engineer Intern builds and deploys AI chatbots and virtual assistants, optimizes prompt engineering for LLM models, develops document extraction and processing pipelines, and researches emerging AI/ML technologies.
+
+- id: kb-028
+  source_url: https://cynbit.in/careers/ai-ml-engineer-intern
+  text: The AI/ML Engineer Intern role asks for a strong background in Python and machine learning concepts, familiarity with LLMs and prompt engineering, and experience with AI frameworks such as TensorFlow or PyTorch.
+
+- id: kb-029
+  source_url: https://cynbit.in/careers
+  text: Cynbit describes its working style as remote-first and document-led, with asynchronous syncs and iterative sprints. Listed benefits include continuous tech learning and Research Fridays.
+
+- id: kb-030
+  source_url: https://cynbit.in/impact
+  text: Cynbit partners with Manav Seva Trust to teach foundational computer and IT skills in government schools and to students in rural areas.
+
+- id: kb-031
+  source_url: https://cynbit.in/contact
+  text: Customers can reach Cynbit through the contact page on its website. The contact page states a response time of within 24 hours.
+
+- id: kb-032
+  source_url: https://cynbit.in/blog/best-automation-tools-2026
+  text: In a May 2026 blog post Cynbit says it uses Make for most of its internal business automations, and uses Claude 3.5 Sonnet and GPT-4o for document summarization, draft generation and code reviews.
