@@ -1,0 +1,163 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { api, CATEGORY_LABELS, ms, pct, usd, when, type Config, type Run } from "../api";
+import { Button, Card, Empty, Loading, Notice, PageHeader, RunTags, useAsync } from "../components/ui";
+
+function NewRun({ config, onStarted }: { config: Config; onStarted: (id: string) => void }) {
+  const [faults, setFaults] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [judge, setJudge] = useState("llm");
+  const [label, setLabel] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+  const start = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api.startRun({ faults, judge, categories, label: label || undefined });
+      onStarted(res.run_id);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className="mb-6 p-5">
+      <h2 className="text-base font-semibold">Start a run</h2>
+      <p className="mt-1 text-sm text-muted">
+        Runs the test pack against the reference agent using <strong>{config.agent_model}</strong>
+        {config.mode === "live" ? ". This makes paid API calls, limited by the budget." : " (scripted mock, no cost)."}
+      </p>
+      <div className="mt-4 grid gap-5 md:grid-cols-3">
+        <fieldset>
+          <legend className="text-sm font-medium">Seed a fault (optional)</legend>
+          <div className="mt-2 space-y-1.5">
+            {Object.entries(config.faults).map(([name, description]) => (
+              <label key={name} className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1" checked={faults.includes(name)} onChange={() => toggle(faults, setFaults, name)} />
+                <span>
+                  <span className="font-mono text-xs">{name}</span>
+                  <span className="block text-xs text-muted">{description}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="text-sm font-medium">Categories (all if none ticked)</legend>
+          <div className="mt-2 space-y-1.5">
+            {config.categories.map((c) => (
+              <label key={c} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={categories.includes(c)} onChange={() => toggle(categories, setCategories, c)} />
+                {CATEGORY_LABELS[c] ?? c}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="space-y-4">
+          <label className="block text-sm font-medium">
+            Groundedness judge
+            <select className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" value={judge} onChange={(e) => setJudge(e.target.value)}>
+              <option value="llm">AI judge ({config.judge_model})</option>
+              <option value="overlap">Word-overlap baseline (free)</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+          <label className="block text-sm font-medium">
+            Label (optional)
+            <input className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. after prompt change" />
+          </label>
+          <Button onClick={start} disabled={busy}>
+            {busy ? "Starting…" : "Start run"}
+          </Button>
+        </div>
+      </div>
+      {error && (
+        <div className="mt-4">
+          <Notice tone="error">Could not start the run: {error}</Notice>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function RunStatus({ run }: { run: Run }) {
+  if (run.status === "running" || run.status === "queued")
+    return (
+      <span className="text-xs font-medium text-accent">
+        Running {run.done_cases}/{run.total_cases}
+      </span>
+    );
+  if (run.status === "failed") return <span className="text-xs font-medium text-fail">Stopped</span>;
+  if (run.status === "cancelled") return <span className="text-xs font-medium text-muted">Cancelled</span>;
+  return <span className="text-xs font-medium text-muted">Finished</span>;
+}
+
+export default function Runs({ config }: { config: Config | null }) {
+  const navigate = useNavigate();
+  const runs = useAsync(api.runs, [], 4000);
+  return (
+    <>
+      <PageHeader title="Runs" subtitle="Each run executes the test pack once and stores every answer, check and cost." />
+      {config && !config.demo_mode && <NewRun config={config} onStarted={(id) => navigate(`/runs/${id}`)} />}
+      {runs.loading && !runs.data && <Loading what="Loading runs" />}
+      {runs.error && <Notice tone="error">{runs.error}</Notice>}
+      {runs.data && runs.data.length === 0 && <Empty title="No runs yet">Start a run above, or run <code>uv run agentgauge run</code> in a terminal.</Empty>}
+      {runs.data && runs.data.length > 0 && (
+        <Card className="overflow-x-auto">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">Run</th>
+                <th scope="col" className="px-4 py-3 font-medium">Checked by code</th>
+                <th scope="col" className="px-4 py-3 font-medium">Judged by AI</th>
+                <th scope="col" className="px-4 py-3 font-medium">Latency p50</th>
+                <th scope="col" className="px-4 py-3 font-medium">Cost</th>
+                <th scope="col" className="px-4 py-3 font-medium">State</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {runs.data.map((r) => {
+                const d = r.summary.deterministic;
+                const m = r.summary.model;
+                return (
+                  <tr key={r.id} className="hover:bg-bg">
+                    <td className="px-4 py-3">
+                      <Link to={`/runs/${r.id}`} className="font-medium text-accent hover:underline">
+                        {r.label || r.id}
+                      </Link>
+                      <div className="mt-1 text-xs text-muted">{when(r.created_at)}</div>
+                      <div className="mt-1.5">
+                        <RunTags run={r} />
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {d.cases_passed}/{d.cases_passed + d.cases_failed} cases
+                      <div className="text-xs text-muted">{pct(d.pass_rate, 1)} of checks</div>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {m.mean_grounded == null ? <span className="text-muted">Not scored</span> : <>{pct(m.mean_grounded, 1)} grounded</>}
+                      <div className="text-xs text-muted">{r.judge_model ?? "no judge"}</div>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">{ms(r.summary.latency_ms.p50)}</td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {usd(r.cost_usd)}
+                      {r.simulated && <div className="text-xs text-muted">simulated</div>}
+                    </td>
+                    <td className="px-4 py-3">
+                      <RunStatus run={r} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Card>
+      )}
+    </>
+  );
+}

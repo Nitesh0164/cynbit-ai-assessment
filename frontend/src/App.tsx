@@ -1,0 +1,93 @@
+import { NavLink, Route, Routes } from "react-router-dom";
+import { api, usd } from "./api";
+import { Notice, useAsync } from "./components/ui";
+import Cases from "./pages/Cases";
+import Compare from "./pages/Compare";
+import Experiments from "./pages/Experiments";
+import Overview from "./pages/Overview";
+import RunDetail from "./pages/RunDetail";
+import Runs from "./pages/Runs";
+
+const NAV = [
+  { to: "/", label: "Overview", end: true },
+  { to: "/runs", label: "Runs" },
+  { to: "/compare", label: "Compare" },
+  { to: "/experiments", label: "Experiments" },
+  { to: "/cases", label: "Test cases" },
+];
+
+export default function App() {
+  const config = useAsync(api.config, []);
+  const budget = useAsync(api.budget, [], 15000);
+  const c = config.data;
+  const b = budget.data;
+  return (
+    <div className="min-h-screen">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-sm font-bold text-white" aria-hidden="true">
+              A
+            </span>
+            <span className="text-base font-semibold tracking-tight">AgentGauge</span>
+          </div>
+          <nav aria-label="Main" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
+            {NAV.map((n) => (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                end={n.end}
+                className={({ isActive }) =>
+                  `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${isActive ? "bg-accent-soft text-accent" : "text-muted hover:bg-bg hover:text-ink"}`
+                }
+              >
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-3 text-xs text-muted">
+            {c && (
+              <span className="hidden md:inline">
+                {c.mode === "live" ? `Live · ${c.agent_model}` : "Mock mode"}
+              </span>
+            )}
+            {b && (
+              <span className="rounded-full border border-line bg-bg px-2.5 py-1 font-medium tabular-nums text-ink" title="Real spend recorded in the usage ledger">
+                {usd(b.spent_usd, 3)} of {usd(b.budget_usd, 2)} spent
+              </span>
+            )}
+          </div>
+        </div>
+      </header>
+      <main id="main" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        {c && c.mode === "mock" && (
+          <div className="mb-6">
+            <Notice tone="warn">
+              <strong>Mock mode.</strong> {c.demo_mode ? "This is a read-only demo." : "No API key is configured, so new runs use a scripted stand-in, not a real model."}{" "}
+              Stored live results are still shown and are labelled with the model that produced them.
+            </Notice>
+          </div>
+        )}
+        {config.error && (
+          <div className="mb-6">
+            <Notice tone="error">Cannot reach the API: {config.error}</Notice>
+          </div>
+        )}
+        <Routes>
+          <Route path="/" element={<Overview />} />
+          <Route path="/runs" element={<Runs config={c} />} />
+          <Route path="/runs/:runId" element={<RunDetail />} />
+          <Route path="/compare" element={<Compare />} />
+          <Route path="/experiments" element={<Experiments />} />
+          <Route path="/cases" element={<Cases />} />
+        </Routes>
+      </main>
+      <footer className="mx-auto max-w-7xl px-4 pb-8 text-xs text-muted sm:px-6">
+        Independent assessment project by Nitesh Sharma. Not an official Cynbit product. A passing suite does not make an agent safe.
+      </footer>
+    </div>
+  );
+}
