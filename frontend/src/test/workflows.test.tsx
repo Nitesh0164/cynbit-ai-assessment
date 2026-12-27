@@ -50,7 +50,7 @@ describe("starting a run", () => {
     expect(screen.queryByText(/This is not a baseline run/)).not.toBeInTheDocument();
     const box = screen.getByRole("checkbox", { name: /loose_json/ });
     await user.click(box);
-    expect(screen.getByText(/This is not a baseline run/)).toHaveTextContent("loose_json");
+    expect(screen.getByText(/This is not a baseline run/).closest("[role=note]")).toHaveTextContent("deliberately broken (loose_json)");
     await user.click(box);
     expect(screen.queryByText(/This is not a baseline run/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start run" }));
