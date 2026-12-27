@@ -1,0 +1,149 @@
+{
+  "generated_at": "2026-12-27T07:13:57+00:00",
+  "mode": "live",
+  "provider": "openai",
+  "agent_model": "gpt-6-luna",
+  "judge_model": "gpt-6-luna",
+  "experiment": "E1 judge calibration on RAGTruth",
+  "judge": "llm:gpt-6.1-terra",
+  "what_this_shows": "How often the groundedness judge agrees with human annotators on whether a response contains unsupported content. Positive class: the response has at least one human-labelled hallucinated span. The judge flags a response when it marks any sentence unsupported.",
+  "dataset": {
+    "name": "RAGTruth (Niu et al., 2024), MIT licence",
+    "url": "https://github.com/ParticleMedia/RAGTruth",
+    "task": "QA (answers generated from retrieved passages, MS MARCO)",
+    "tuning_set": "100 responses sampled from the train split (seed 7)",
+    "held_out_set": "200 responses sampled from the test split (seed 11), excluding the 300 used in round 1",
+    "held_out_positive": 30,
+    "note": "Both judge prompts and the overlap threshold were fixed before this held-out set was scored."
+  },
+  "held_out": {
+    "llm_judge": {
+      "n": 200,
+      "tp": 29,
+      "fp": 63,
+      "fn": 1,
+      "tn": 107,
+      "precision": 0.3152,
+      "recall": 0.9667,
+      "f1": 0.4754,
+      "accuracy": 0.68,
+      "precision_ci95": [
+        0.2247,
+        0.4105
+      ],
+      "recall_ci95": [
+        0.8889,
+        1.0
+      ],
+      "f1_ci95": [
+        0.359,
+        0.5778
+      ],
+      "judge_failures_scored_by_fallback": 0
+    },
+    "overlap_baseline": {
+      "n": 200,
+      "tp": 29,
+      "fp": 88,
+      "fn": 1,
+      "tn": 82,
+      "precision": 0.2479,
+      "recall": 0.9667,
+      "f1": 0.3946,
+      "accuracy": 0.555,
+      "precision_ci95": [
+        0.1709,
+        0.3279
+      ],
+      "recall_ci95": [
+        0.8889,
+        1.0
+      ],
+      "f1_ci95": [
+        0.2903,
+        0.4908
+      ],
+      "threshold": 0.45
+    },
+    "flag_everything_baseline": {
+      "n": 200,
+      "tp": 30,
+      "fp": 170,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.15,
+      "recall": 1.0,
+      "f1": 0.2609,
+      "accuracy": 0.15
+    }
+  },
+  "history": "Round 1 (results/calibration_round1.json) scored the first, strict judge prompt on a different held-out sample: precision 0.24, recall 0.96, F1 0.39, no better than word overlap. The balanced prompt was then written using the tuning set only (tuning F1 0.53 to 0.60).",
+  "recall_by_human_label_type": {
+    "Evident Baseless Info": {
+      "responses": 23,
+      "flagged_by_judge": 22
+    },
+    "Evident Conflict": {
+      "responses": 6,
+      "flagged_by_judge": 6
+    },
+    "Subtle Baseless Info": {
+      "responses": 5,
+      "flagged_by_judge": 5
+    }
+  },
+  "failure_cases": {
+    "missed_hallucinations": [
+      {
+        "ragtruth_id": "14765",
+        "label_types": [
+          "Evident Baseless Info"
+        ],
+        "response_start": "Based on the given passages, the normal range for BNP (B-type Natriuretic Peptide) levels in the blood is low, and the exact value is not specified. However, it is mentioned that BNP values tend to increase with age and are higher in women ",
+        "judge_flagged": []
+      }
+    ],
+    "false_alarms": [
+      {
+        "ragtruth_id": "13563",
+        "label_types": [],
+        "response_start": "Based on the provided passages, here is how to grill pork chops according to Allrecipes.com:\n\n1. Preheat an outdoor grill for medium heat, and lightly oil the grate. (Passage 1)\n2. In a bowl, mix together seasoned salt, black pepper, garlic",
+        "judge_flagged": [
+          "Based on the provided passages, here is how to grill pork chops according to Allrecipes.com:",
+          "Massage the spice rub into the meat for 10 minutes before grilling."
+        ]
+      },
+      {
+        "ragtruth_id": "13535",
+        "label_types": [],
+        "response_start": "Based on the provided passages, here's a brief answer to the question:\n\nThe main difference between FEHA and ADA is that FEHA applies to all employers in California, regardless of size or sector, while ADA applies to private employers with ",
+        "judge_flagged": [
+          "The main difference between FEHA and ADA is that FEHA applies to all employers in California, regardless of size or sector, while ADA applies to private employers with 4 to 15 employees and does not cover public employers."
+        ]
+      },
+      {
+        "ragtruth_id": "14775",
+        "label_types": [],
+        "response_start": "Here are brief answers to why we should serve others based on the provided passages:\n\n1. Love your neighbor as yourself (Matthew 22:39) - We should serve others because it shows love and kindness to everyone, regardless of how they treat us",
+        "judge_flagged": [
+          "If we are serving others for selfish reasons, we are not serving or loving properly (unable to answer based on given passages) - The passages do not provide explicit reasons why we should serve others without selfish motives."
+        ]
+      },
+      {
+        "ragtruth_id": "17254",
+        "label_types": [],
+        "response_start": "Based on the given passages, children learn the following through water play:\n\n1. Gross motor skills: Running, pouring, and manipulating water helps develop fine and gross motor skills. (Passage 1)\n2. Science concepts: Floating and sinking,",
+        "judge_flagged": [
+          "Gross motor skills: Running, pouring, and manipulating water helps develop fine and gross motor skills.",
+          "The passages do not mention any other specific academic learning outcomes beyond gross motor skills, science concepts, and creativity."
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "RAGTruth responses come from other models and another domain than the reference agent.",
+    "Labels are at span level; this experiment reduces them to one label per response.",
+    "One run. The judge is a language model and its verdicts can change between runs.",
+    "The judge prompt was revised once after a first held-out result; a second revision was not attempted."
+  ]
+}

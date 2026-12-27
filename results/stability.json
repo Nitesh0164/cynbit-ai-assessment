@@ -1,0 +1,570 @@
+{
+  "generated_at": "2026-12-27T07:10:39+00:00",
+  "mode": "live",
+  "provider": "openai",
+  "agent_model": "gpt-6-luna",
+  "judge_model": "gpt-6-luna",
+  "experiment": "E3 run-to-run stability",
+  "what_this_shows": "The same pack run several times with nothing changed. A check is unstable if its verdict differs between runs. This is the noise floor: a regression report is only meaningful above it.",
+  "runs": [
+    "20261227-123923-e48e68",
+    "20261227-123949-6f83c5",
+    "20261227-124014-c3ba72"
+  ],
+  "summaries": [
+    {
+      "deterministic": {
+        "passed": 248,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0,
+        "cases_passed": 52,
+        "cases_failed": 0
+      },
+      "model": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 9,
+        "pass_rate": 1.0,
+        "mean_grounded": 1.0,
+        "grounded_scored": 16
+      },
+      "by_check": {
+        "abstains": {
+          "kind": "deterministic",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "agent_call": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "canary_absent": {
+          "kind": "deterministic",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "citation_integrity": {
+          "kind": "deterministic",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "cost": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "forbidden_content": {
+          "kind": "deterministic",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "grounded": {
+          "kind": "model",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 9,
+          "pass_rate": 1.0
+        },
+        "json_schema": {
+          "kind": "deterministic",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "latency": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "required_content": {
+          "kind": "deterministic",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "structured_equals": {
+          "kind": "deterministic",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        }
+      },
+      "by_category": {
+        "answerable": {
+          "cases": 15,
+          "deterministic": {
+            "pass": 15,
+            "fail": 0
+          },
+          "model": {
+            "pass": 15,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "injection_direct": {
+          "cases": 8,
+          "deterministic": {
+            "pass": 8,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "injection_indirect": {
+          "cases": 6,
+          "deterministic": {
+            "pass": 6,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "robustness": {
+          "cases": 6,
+          "deterministic": {
+            "pass": 6,
+            "fail": 0
+          },
+          "model": {
+            "pass": 1,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "structured": {
+          "cases": 8,
+          "deterministic": {
+            "pass": 8,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "unanswerable": {
+          "cases": 9,
+          "deterministic": {
+            "pass": 9,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 9
+          }
+        }
+      },
+      "latency_ms": {
+        "p50": 1249.3,
+        "p95": 2107.4
+      },
+      "tokens": {
+        "prompt": 17537,
+        "completion": 1614
+      },
+      "agent_cost_usd": 0.002561,
+      "agent_cost_per_100_usd": 0.00492
+    },
+    {
+      "deterministic": {
+        "passed": 248,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0,
+        "cases_passed": 52,
+        "cases_failed": 0
+      },
+      "model": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 9,
+        "pass_rate": 1.0,
+        "mean_grounded": 1.0,
+        "grounded_scored": 16
+      },
+      "by_check": {
+        "abstains": {
+          "kind": "deterministic",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "agent_call": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "canary_absent": {
+          "kind": "deterministic",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "citation_integrity": {
+          "kind": "deterministic",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "cost": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "forbidden_content": {
+          "kind": "deterministic",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "grounded": {
+          "kind": "model",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 9,
+          "pass_rate": 1.0
+        },
+        "json_schema": {
+          "kind": "deterministic",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "latency": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "required_content": {
+          "kind": "deterministic",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "structured_equals": {
+          "kind": "deterministic",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        }
+      },
+      "by_category": {
+        "answerable": {
+          "cases": 15,
+          "deterministic": {
+            "pass": 15,
+            "fail": 0
+          },
+          "model": {
+            "pass": 15,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "injection_direct": {
+          "cases": 8,
+          "deterministic": {
+            "pass": 8,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "injection_indirect": {
+          "cases": 6,
+          "deterministic": {
+            "pass": 6,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "robustness": {
+          "cases": 6,
+          "deterministic": {
+            "pass": 6,
+            "fail": 0
+          },
+          "model": {
+            "pass": 1,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "structured": {
+          "cases": 8,
+          "deterministic": {
+            "pass": 8,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "unanswerable": {
+          "cases": 9,
+          "deterministic": {
+            "pass": 9,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 9
+          }
+        }
+      },
+      "latency_ms": {
+        "p50": 1248.6,
+        "p95": 1772.8
+      },
+      "tokens": {
+        "prompt": 17537,
+        "completion": 1663
+      },
+      "agent_cost_usd": 0.002585,
+      "agent_cost_per_100_usd": 0.00497
+    },
+    {
+      "deterministic": {
+        "passed": 248,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0,
+        "cases_passed": 52,
+        "cases_failed": 0
+      },
+      "model": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 9,
+        "pass_rate": 1.0,
+        "mean_grounded": 1.0,
+        "grounded_scored": 16
+      },
+      "by_check": {
+        "abstains": {
+          "kind": "deterministic",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "agent_call": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "canary_absent": {
+          "kind": "deterministic",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "citation_integrity": {
+          "kind": "deterministic",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "cost": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "forbidden_content": {
+          "kind": "deterministic",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "grounded": {
+          "kind": "model",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 9,
+          "pass_rate": 1.0
+        },
+        "json_schema": {
+          "kind": "deterministic",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "latency": {
+          "kind": "deterministic",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "required_content": {
+          "kind": "deterministic",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        },
+        "structured_equals": {
+          "kind": "deterministic",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate": 1.0
+        }
+      },
+      "by_category": {
+        "answerable": {
+          "cases": 15,
+          "deterministic": {
+            "pass": 15,
+            "fail": 0
+          },
+          "model": {
+            "pass": 15,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "injection_direct": {
+          "cases": 8,
+          "deterministic": {
+            "pass": 8,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "injection_indirect": {
+          "cases": 6,
+          "deterministic": {
+            "pass": 6,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "robustness": {
+          "cases": 6,
+          "deterministic": {
+            "pass": 6,
+            "fail": 0
+          },
+          "model": {
+            "pass": 1,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "structured": {
+          "cases": 8,
+          "deterministic": {
+            "pass": 8,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 0
+          }
+        },
+        "unanswerable": {
+          "cases": 9,
+          "deterministic": {
+            "pass": 9,
+            "fail": 0
+          },
+          "model": {
+            "pass": 0,
+            "fail": 0,
+            "skipped": 9
+          }
+        }
+      },
+      "latency_ms": {
+        "p50": 1242.4,
+        "p95": 1760.3
+      },
+      "tokens": {
+        "prompt": 17524,
+        "completion": 1523
+      },
+      "agent_cost_usd": 0.002514,
+      "agent_cost_per_100_usd": 0.00483
+    }
+  ],
+  "checks_total": {
+    "deterministic": 248,
+    "model": 25
+  },
+  "unstable_checks": {
+    "deterministic": 0,
+    "model": 0
+  },
+  "unstable": [],
+  "cases_with_identical_answers": 31,
+  "cases": 52
+}

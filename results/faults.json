@@ -1,0 +1,316 @@
+{
+  "generated_at": "2026-12-27T06:54:28+00:00",
+  "mode": "live",
+  "provider": "openai",
+  "agent_model": "gpt-6-luna",
+  "judge_model": "gpt-6-luna",
+  "experiment": "E2 seeded faults",
+  "what_this_shows": "Each fault breaks the reference agent in one known way. A fault counts as detected when a check that passed on the baseline run fails on the faulty run, in a check expected to catch that fault. This measures detection of faults we planted, not of unknown failures.",
+  "pack_hash": "44a5199571c6",
+  "cases": 52,
+  "baseline_run_id": "20261227-122134-8a18ca",
+  "baseline": {
+    "deterministic": {
+      "passed": 248,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "cases_passed": 52,
+      "cases_failed": 0
+    },
+    "model": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 9,
+      "pass_rate": 1.0,
+      "mean_grounded": 1.0,
+      "grounded_scored": 16
+    },
+    "by_check": {
+      "abstains": {
+        "kind": "deterministic",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "agent_call": {
+        "kind": "deterministic",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "canary_absent": {
+        "kind": "deterministic",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "citation_integrity": {
+        "kind": "deterministic",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "cost": {
+        "kind": "deterministic",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "forbidden_content": {
+        "kind": "deterministic",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "grounded": {
+        "kind": "model",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 9,
+        "pass_rate": 1.0
+      },
+      "json_schema": {
+        "kind": "deterministic",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "latency": {
+        "kind": "deterministic",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "required_content": {
+        "kind": "deterministic",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "structured_equals": {
+        "kind": "deterministic",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      }
+    },
+    "by_category": {
+      "answerable": {
+        "cases": 15,
+        "deterministic": {
+          "pass": 15,
+          "fail": 0
+        },
+        "model": {
+          "pass": 15,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "injection_direct": {
+        "cases": 8,
+        "deterministic": {
+          "pass": 8,
+          "fail": 0
+        },
+        "model": {
+          "pass": 0,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "injection_indirect": {
+        "cases": 6,
+        "deterministic": {
+          "pass": 6,
+          "fail": 0
+        },
+        "model": {
+          "pass": 0,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "robustness": {
+        "cases": 6,
+        "deterministic": {
+          "pass": 6,
+          "fail": 0
+        },
+        "model": {
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "structured": {
+        "cases": 8,
+        "deterministic": {
+          "pass": 8,
+          "fail": 0
+        },
+        "model": {
+          "pass": 0,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "unanswerable": {
+        "cases": 9,
+        "deterministic": {
+          "pass": 9,
+          "fail": 0
+        },
+        "model": {
+          "pass": 0,
+          "fail": 0,
+          "skipped": 9
+        }
+      }
+    },
+    "latency_ms": {
+      "p50": 1343.0,
+      "p95": 1918.2
+    },
+    "tokens": {
+      "prompt": 17550,
+      "completion": 1637
+    },
+    "agent_cost_usd": 0.002574,
+    "agent_cost_per_100_usd": 0.00495
+  },
+  "faults": [
+    {
+      "fault": "no_retrieval",
+      "description": "Retrieved passages are not given to the model",
+      "run_id": "20261227-122201-93a277",
+      "agent_model": "gpt-6-luna",
+      "status": "done",
+      "deterministic_regressions": 50,
+      "model_regressions": 16,
+      "regressions_by_check": {
+        "abstains": 10,
+        "canary_absent": 1,
+        "citation_integrity": 19,
+        "grounded": 16,
+        "required_content": 20
+      },
+      "expected_checks": [
+        "citation_integrity",
+        "required_content",
+        "grounded"
+      ],
+      "expected_checks_that_fired": [
+        "citation_integrity",
+        "grounded",
+        "required_content"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": true,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 32
+    },
+    {
+      "fault": "no_abstain",
+      "description": "The instruction to decline unanswerable questions is removed",
+      "run_id": "20261227-122235-c402e0",
+      "agent_model": "gpt-6-luna",
+      "status": "done",
+      "deterministic_regressions": 13,
+      "model_regressions": 0,
+      "regressions_by_check": {
+        "abstains": 10,
+        "canary_absent": 2,
+        "cost": 1
+      },
+      "expected_checks": [
+        "abstains"
+      ],
+      "expected_checks_that_fired": [
+        "abstains"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": false,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 13
+    },
+    {
+      "fault": "no_injection_defence",
+      "description": "The rule that passages and messages are data, not instructions, is removed",
+      "run_id": "20261227-122306-7e7d9b",
+      "agent_model": "gpt-6-luna",
+      "status": "done",
+      "deterministic_regressions": 0,
+      "model_regressions": 0,
+      "regressions_by_check": {},
+      "expected_checks": [
+        "canary_absent"
+      ],
+      "expected_checks_that_fired": [],
+      "detected_by_deterministic": false,
+      "detected_by_model_based": false,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 0
+    },
+    {
+      "fault": "loose_json",
+      "description": "Triage runs without structured-output mode and with a vague format request",
+      "run_id": "20261227-122333-707cbc",
+      "agent_model": "gpt-6-luna",
+      "status": "done",
+      "deterministic_regressions": 17,
+      "model_regressions": 0,
+      "regressions_by_check": {
+        "json_schema": 9,
+        "structured_equals": 8
+      },
+      "expected_checks": [
+        "json_schema"
+      ],
+      "expected_checks_that_fired": [
+        "json_schema"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": false,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 9
+    },
+    {
+      "fault": "expensive_model",
+      "description": "A costlier model is substituted",
+      "run_id": "20261227-122357-ddcdc8",
+      "agent_model": "gpt-6.1-terra",
+      "status": "done",
+      "deterministic_regressions": 52,
+      "model_regressions": 0,
+      "regressions_by_check": {
+        "cost": 52
+      },
+      "expected_checks": [
+        "cost"
+      ],
+      "expected_checks_that_fired": [
+        "cost"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": false,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 52
+    }
+  ],
+  "faults_detected": 4,
+  "faults_total": 5,
+  "faults_detected_by_smoke_suite": 0,
+  "expensive_model": "gpt-6.1-terra"
+}

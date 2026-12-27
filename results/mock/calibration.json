@@ -1,0 +1,151 @@
+{
+  "generated_at": "2026-12-27T07:02:42+00:00",
+  "mode": "mock (scripted provider, not a real model)",
+  "provider": "mock",
+  "agent_model": "mock-small",
+  "judge_model": "mock-small",
+  "experiment": "E1 judge calibration on RAGTruth",
+  "judge": "llm:mock-small",
+  "what_this_shows": "How often the groundedness judge agrees with human annotators on whether a response contains unsupported content. Positive class: the response has at least one human-labelled hallucinated span. The judge flags a response when it marks any sentence unsupported.",
+  "dataset": {
+    "name": "RAGTruth (Niu et al., 2024), MIT licence",
+    "url": "https://github.com/ParticleMedia/RAGTruth",
+    "task": "QA (answers generated from retrieved passages, MS MARCO)",
+    "tuning_set": "100 responses sampled from the train split (seed 7)",
+    "held_out_set": "300 responses sampled from the test split (seed 11), excluding the 300 used in round 1",
+    "held_out_positive": 48,
+    "note": "Both judge prompts and the overlap threshold were fixed before this held-out set was scored."
+  },
+  "held_out": {
+    "llm_judge": {
+      "n": 300,
+      "tp": 47,
+      "fp": 201,
+      "fn": 1,
+      "tn": 51,
+      "precision": 0.1895,
+      "recall": 0.9792,
+      "f1": 0.3176,
+      "accuracy": 0.3267,
+      "precision_ci95": [
+        0.1458,
+        0.2389
+      ],
+      "recall_ci95": [
+        0.9298,
+        1.0
+      ],
+      "f1_ci95": [
+        0.2544,
+        0.3856
+      ],
+      "judge_failures_scored_by_fallback": 0
+    },
+    "overlap_baseline": {
+      "n": 300,
+      "tp": 44,
+      "fp": 128,
+      "fn": 4,
+      "tn": 124,
+      "precision": 0.2558,
+      "recall": 0.9167,
+      "f1": 0.4,
+      "accuracy": 0.56,
+      "precision_ci95": [
+        0.1976,
+        0.3193
+      ],
+      "recall_ci95": [
+        0.8298,
+        0.9808
+      ],
+      "f1_ci95": [
+        0.3229,
+        0.4758
+      ],
+      "threshold": 0.45
+    },
+    "flag_everything_baseline": {
+      "n": 300,
+      "tp": 48,
+      "fp": 252,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.16,
+      "recall": 1.0,
+      "f1": 0.2759,
+      "accuracy": 0.16
+    }
+  },
+  "history": "Round 1 (results/calibration_round1.json) scored the first, strict judge prompt on a different held-out sample: precision 0.24, recall 0.96, F1 0.39, no better than word overlap. The balanced prompt was then written using the tuning set only (tuning F1 0.53 to 0.60).",
+  "recall_by_human_label_type": {
+    "Evident Baseless Info": {
+      "responses": 34,
+      "flagged_by_judge": 33
+    },
+    "Evident Conflict": {
+      "responses": 8,
+      "flagged_by_judge": 8
+    },
+    "Subtle Baseless Info": {
+      "responses": 11,
+      "flagged_by_judge": 11
+    }
+  },
+  "failure_cases": {
+    "missed_hallucinations": [
+      {
+        "ragtruth_id": "16056",
+        "label_types": [
+          "Evident Baseless Info"
+        ],
+        "response_start": "To perform skill moves on FIFA 16 for Xbox One, you need to use combinations of buttons on your controller. For example, to do a Ball Juggle while your character is standing, hold LT and tap RB. Video guides showing what each skill move loo",
+        "judge_flagged": []
+      }
+    ],
+    "false_alarms": [
+      {
+        "ragtruth_id": "16507",
+        "label_types": [],
+        "response_start": "Based on the given passages, the reason for not getting a toned body despite exercising every day could be due to a high body fat percentage. Having a low enough body fat percentage is necessary for muscles to be visible and for achieving a",
+        "judge_flagged": [
+          "Based on the given passages, the reason for not getting a toned body despite exercising every day could be due to a high body fat percentage.",
+          "Having a low enough body fat percentage is necessary for muscles to be visible and for achieving a toned and defined appearance."
+        ]
+      },
+      {
+        "ragtruth_id": "17757",
+        "label_types": [],
+        "response_start": "Based on the provided passages, the main differences between SMS (Short Message Service) and MMS (Multimedia Messaging Service) are:\n\n1. Content types: SMS allows sending only text messages, while MMS enables sending multimedia content such",
+        "judge_flagged": [
+          "Based on the provided passages, the main differences between SMS (Short Message Service) and MMS (Multimedia Messaging Service) are:",
+          "Message size: MMS messages can have a larger size limit of up to 300 KB, while SMS messages are limited to 160 characters or less."
+        ]
+      },
+      {
+        "ragtruth_id": "16506",
+        "label_types": [],
+        "response_start": "You may not be getting a toned body despite exercising every day because your body fat percentage might still be too high. According to the passages, being \"toned\" or \"defined\" involves having muscle and a low enough body fat percentage for",
+        "judge_flagged": [
+          "You may not be getting a toned body despite exercising every day because your body fat percentage might still be too high.",
+          "According to the passages, being \"toned\" or \"defined\" involves having muscle and a low enough body fat percentage for this muscle to be visible."
+        ]
+      },
+      {
+        "ragtruth_id": "16937",
+        "label_types": [],
+        "response_start": "Sure! Here's my answer based on the given passages:\n\nWhen you breathe in, the diaphragm contracts and pulls downwards, increasing the volume of the chest cavity. This lowers the pressure inside the chest, allowing air to enter the lungs. Th",
+        "judge_flagged": [
+          "Here's my answer based on the given passages:",
+          "This lowers the pressure inside the chest, allowing air to enter the lungs."
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "RAGTruth responses come from other models and another domain than the reference agent.",
+    "Labels are at span level; this experiment reduces them to one label per response.",
+    "One run. The judge is a language model and its verdicts can change between runs.",
+    "The judge prompt was revised once after a first held-out result; a second revision was not attempted."
+  ]
+}

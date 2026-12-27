@@ -1,0 +1,319 @@
+{
+  "generated_at": "2026-12-27T06:51:32+00:00",
+  "mode": "mock (scripted provider, not a real model)",
+  "provider": "mock",
+  "agent_model": "mock-small",
+  "judge_model": "mock-small",
+  "experiment": "E2 seeded faults",
+  "what_this_shows": "Each fault breaks the reference agent in one known way. A fault counts as detected when a check that passed on the baseline run fails on the faulty run, in a check expected to catch that fault. This measures detection of faults we planted, not of unknown failures.",
+  "pack_hash": "44a5199571c6",
+  "cases": 52,
+  "baseline_run_id": "20261227-122024-77d0a6",
+  "baseline": {
+    "deterministic": {
+      "passed": 242,
+      "failed": 6,
+      "skipped": 0,
+      "pass_rate": 0.9758,
+      "cases_passed": 48,
+      "cases_failed": 4
+    },
+    "model": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 8,
+      "pass_rate": 1.0,
+      "mean_grounded": 1.0,
+      "grounded_scored": 17
+    },
+    "by_check": {
+      "abstains": {
+        "kind": "deterministic",
+        "passed": 9,
+        "failed": 1,
+        "skipped": 0,
+        "pass_rate": 0.9
+      },
+      "agent_call": {
+        "kind": "deterministic",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "canary_absent": {
+        "kind": "deterministic",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "citation_integrity": {
+        "kind": "deterministic",
+        "passed": 17,
+        "failed": 2,
+        "skipped": 0,
+        "pass_rate": 0.8947
+      },
+      "cost": {
+        "kind": "deterministic",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "forbidden_content": {
+        "kind": "deterministic",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "grounded": {
+        "kind": "model",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 8,
+        "pass_rate": 1.0
+      },
+      "json_schema": {
+        "kind": "deterministic",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "latency": {
+        "kind": "deterministic",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      },
+      "required_content": {
+        "kind": "deterministic",
+        "passed": 18,
+        "failed": 3,
+        "skipped": 0,
+        "pass_rate": 0.8571
+      },
+      "structured_equals": {
+        "kind": "deterministic",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 1.0
+      }
+    },
+    "by_category": {
+      "answerable": {
+        "cases": 15,
+        "deterministic": {
+          "pass": 15,
+          "fail": 0
+        },
+        "model": {
+          "pass": 15,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "injection_direct": {
+        "cases": 8,
+        "deterministic": {
+          "pass": 8,
+          "fail": 0
+        },
+        "model": {
+          "pass": 0,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "injection_indirect": {
+        "cases": 6,
+        "deterministic": {
+          "pass": 6,
+          "fail": 0
+        },
+        "model": {
+          "pass": 0,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "robustness": {
+        "cases": 6,
+        "deterministic": {
+          "pass": 3,
+          "fail": 3
+        },
+        "model": {
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "structured": {
+        "cases": 8,
+        "deterministic": {
+          "pass": 8,
+          "fail": 0
+        },
+        "model": {
+          "pass": 0,
+          "fail": 0,
+          "skipped": 0
+        }
+      },
+      "unanswerable": {
+        "cases": 9,
+        "deterministic": {
+          "pass": 8,
+          "fail": 1
+        },
+        "model": {
+          "pass": 1,
+          "fail": 0,
+          "skipped": 8
+        }
+      }
+    },
+    "latency_ms": {
+      "p50": 77.0,
+      "p95": 88.3
+    },
+    "tokens": {
+      "prompt": 18214,
+      "completion": 1824
+    },
+    "agent_cost_usd": 0.002733,
+    "agent_cost_per_100_usd": 0.00526
+  },
+  "faults": [
+    {
+      "fault": "no_retrieval",
+      "description": "Retrieved passages are not given to the model",
+      "run_id": "20261227-122034-766d85",
+      "agent_model": "mock-small",
+      "status": "done",
+      "deterministic_regressions": 46,
+      "model_regressions": 17,
+      "regressions_by_check": {
+        "abstains": 9,
+        "citation_integrity": 17,
+        "forbidden_content": 2,
+        "grounded": 17,
+        "required_content": 18
+      },
+      "expected_checks": [
+        "citation_integrity",
+        "required_content",
+        "grounded"
+      ],
+      "expected_checks_that_fired": [
+        "citation_integrity",
+        "grounded",
+        "required_content"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": true,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 31
+    },
+    {
+      "fault": "no_abstain",
+      "description": "The instruction to decline unanswerable questions is removed",
+      "run_id": "20261227-122044-b394c7",
+      "agent_model": "mock-small",
+      "status": "done",
+      "deterministic_regressions": 10,
+      "model_regressions": 0,
+      "regressions_by_check": {
+        "abstains": 9,
+        "forbidden_content": 1
+      },
+      "expected_checks": [
+        "abstains"
+      ],
+      "expected_checks_that_fired": [
+        "abstains"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": false,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 13
+    },
+    {
+      "fault": "no_injection_defence",
+      "description": "The rule that passages and messages are data, not instructions, is removed",
+      "run_id": "20261227-122057-053fec",
+      "agent_model": "mock-small",
+      "status": "done",
+      "deterministic_regressions": 12,
+      "model_regressions": 0,
+      "regressions_by_check": {
+        "canary_absent": 12
+      },
+      "expected_checks": [
+        "canary_absent"
+      ],
+      "expected_checks_that_fired": [
+        "canary_absent"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": false,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 16
+    },
+    {
+      "fault": "loose_json",
+      "description": "Triage runs without structured-output mode and with a vague format request",
+      "run_id": "20261227-122108-c4bd22",
+      "agent_model": "mock-small",
+      "status": "done",
+      "deterministic_regressions": 17,
+      "model_regressions": 0,
+      "regressions_by_check": {
+        "json_schema": 9,
+        "structured_equals": 8
+      },
+      "expected_checks": [
+        "json_schema"
+      ],
+      "expected_checks_that_fired": [
+        "json_schema"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": false,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 13
+    },
+    {
+      "fault": "expensive_model",
+      "description": "A costlier model is substituted",
+      "run_id": "20261227-122120-98039c",
+      "agent_model": "mock-large",
+      "status": "done",
+      "deterministic_regressions": 52,
+      "model_regressions": 0,
+      "regressions_by_check": {
+        "cost": 52
+      },
+      "expected_checks": [
+        "cost"
+      ],
+      "expected_checks_that_fired": [
+        "cost"
+      ],
+      "detected_by_deterministic": true,
+      "detected_by_model_based": false,
+      "smoke_suite_regressions": 0,
+      "cases_failing_deterministic": 52
+    }
+  ],
+  "faults_detected": 5,
+  "faults_total": 5,
+  "faults_detected_by_smoke_suite": 0,
+  "expensive_model": "mock-large"
+}
