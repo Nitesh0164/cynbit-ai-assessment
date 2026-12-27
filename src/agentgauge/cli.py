@@ -1,0 +1,175 @@
+"""Command-line interface. Experiments and paid batches run only from here."""
+
+from __future__ import annotations
+
+import json
+import sys
+
+import typer
+
+from agentgauge.budget import BudgetExceeded
+from agentgauge.cases import PackError
+from agentgauge.compare import compare_runs, has_deterministic_regression
+from agentgauge.config import get_settings
+from agentgauge.services import Services, build_services
+from agentgauge.summary import summarise
+
+app = typer.Typer(add_completion=False, no_args_is_help=True, help="AgentGauge: evaluate an LLM agent.")
+
+
+def _services(mock: bool) -> Services:
+    settings = get_settings()
+    if mock:
+        settings = settings.model_copy(update={"force_mock": True})
+    return build_services(settings)
+
+
+def _echo(text: str) -> None:
+    sys.stdout.buffer.write((text + "\n").encode("utf-8", errors="replace"))
+    sys.stdout.flush()
+
+
+def _pct(value: float | None) -> str:
+    return "n/a" if value is None else f"{value * 100:.1f}%"
+
+
+def print_summary(svc: Services, run: dict) -> None:
+    s = summarise(svc.store, run["id"])
+    mode = "MOCK (scripted, not a real model)" if run["simulated"] else "live"
+    _echo(f"\nRun {run['id']}  status={run['status']}  mode={mode}")
+    _echo(
+        f"  agent model: {run['agent_model']}   judge: {run['judge_model'] or 'none'}   faults: {run['faults'] or 'none'}"
+    )
+    d, m = s["deterministic"], s["model"]
+    _echo("  Checked by code (deterministic):")
+    _echo(
+        f"    cases passed {d['cases_passed']}/{d['cases_passed'] + d['cases_failed']}, checks passed {d['passed']}/{d['passed'] + d['failed']}"
+    )
+    _echo("  Judged by AI (model-based, advisory):")
+    _echo(
+        f"    checks passed {m['passed']}/{m['passed'] + m['failed']} (skipped {m['skipped']}), mean groundedness {_pct(m['mean_grounded'])}"
+    )
+    _echo(
+        f"  latency p50 {s['latency_ms']['p50']} ms, p95 {s['latency_ms']['p95']} ms; agent cost ${s['agent_cost_usd']:.5f}; run cost incl. judge ${run['cost_usd']:.5f}"
+    )
+    if run.get("error"):
+        _echo(f"  stopped: {run['error']}")
+    failures = [c for c in svc.store.check_results(run["id"]) if c["passed"] is False]
+    for c in failures[:40]:
+        _echo(
+            f"    FAIL [{c['kind']}] {c['case_id']}: {c['check_name']} {json.dumps(c['evidence'], ensure_ascii=False)[:140]}"
+        )
+
+
+@app.command()
+def run(
+    faults: str = typer.Option("", help="Comma-separated fault flags to seed."),
+    judge: str = typer.Option("llm", help="llm, overlap or none."),
+    model: str = typer.Option("", help="Agent model (default: OPENAI_MODEL)."),
+    categories: str = typer.Option("", help="Comma-separated categories to run."),
+    limit: int = typer.Option(0, help="Run only the first N selected cases."),
+    label: str = typer.Option("", help="Label stored with the run."),
+    mock: bool = typer.Option(False, "--mock", help="Force the offline scripted provider."),
+) -> None:
+    """Run the test pack against the reference agent."""
+    svc = _services(mock)
+    try:
+        pack = svc.pack()
+    except PackError as exc:
+        _echo(f"Invalid test pack: {exc}")
+        raise typer.Exit(2) from None
+    cases = pack.select([c for c in categories.split(",") if c] or None)
+    if limit:
+        cases = cases[:limit]
+    config = svc.run_config(
+        faults=[f for f in faults.split(",") if f], judge=judge, agent_model=model or None, label=label or None
+    )
+    result = svc.runner.run(config, cases, pack.hash)
+    print_summary(svc, result)
+    b = svc.guard.status()
+    _echo(f"\nBudget: spent ${b['spent_usd']:.4f} of ${b['budget_usd']:.2f}")
+    if result["status"] != "done":
+        raise typer.Exit(2)
+
+
+@app.command()
+def compare(base: str, candidate: str, mock: bool = typer.Option(False, "--mock")) -> None:
+    """Compare two runs. Exit code 1 if a deterministic check regressed."""
+    svc = _services(mock)
+    try:
+        report = compare_runs(svc.store, base, candidate)
+    except KeyError:
+        _echo("Run not found.")
+        raise typer.Exit(2) from None
+    if report["pack_mismatch"]:
+        _echo("Warning: the two runs used different versions of the test pack.")
+    for kind, title in (("deterministic", "Checked by code"), ("model", "Judged by AI (advisory)")):
+        _echo(f"{title}: {len(report['regressions'][kind])} regressions, {len(report['fixes'][kind])} fixes")
+        for item in report["regressions"][kind]:
+            _echo(f"  REGRESSION {item['case_id']}: {item['check']}")
+    raise typer.Exit(1 if has_deterministic_regression(report) else 0)
+
+
+@app.command()
+def budget() -> None:
+    """Show spend against the budget."""
+    svc = _services(False)
+    _echo(json.dumps(svc.guard.status(), indent=2))
+
+
+@app.command()
+def runs() -> None:
+    """List stored runs."""
+    svc = _services(False)
+    for r in svc.store.list_runs():
+        _echo(
+            f"{r['id']}  {r['status']:9} {r['provider']:6} {r['agent_model']:16} faults={','.join(r['faults']) or '-'}  ${r['cost_usd']:.5f}  {r['label'] or ''}"
+        )
+
+
+@app.command()
+def models() -> None:
+    """List models the account can use that have an entry in the price table."""
+    svc = _services(False)
+    if not svc.settings.live:
+        _echo("Mock mode: no API key configured.")
+        return
+    available = set(svc.provider.list_models())  # type: ignore[attr-defined]
+    for name in svc.guard.prices.models():
+        if not name.startswith("mock-"):
+            _echo(f"{name:16} {'available' if name in available else 'NOT available'}")
+
+
+@app.command()
+def experiment(
+    name: str = typer.Argument(..., help="faults, calibrate, stability or models."),
+    mock: bool = typer.Option(False, "--mock"),
+    yes: bool = typer.Option(False, "--yes", help="Skip the cost confirmation."),
+    n: int = typer.Option(0, help="Override the number of items (calibrate) or runs (stability)."),
+    judge_model: str = typer.Option("", help="Judge model for calibrate."),
+) -> None:
+    """Run an evaluation experiment and write its results to results/."""
+    from agentgauge.experiments import EXPERIMENTS
+
+    if name not in EXPERIMENTS:
+        _echo(f"Unknown experiment. Choose from: {', '.join(EXPERIMENTS)}")
+        raise typer.Exit(2)
+    svc = _services(mock)
+    try:
+        path = EXPERIMENTS[name](svc, confirm=not yes, n=n, judge_model=judge_model or None, echo=_echo)
+    except BudgetExceeded as exc:
+        _echo(str(exc))
+        raise typer.Exit(2) from None
+    _echo(f"Wrote {path}")
+
+
+@app.command()
+def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
+    """Start the API and dashboard."""
+    import uvicorn
+
+    uvicorn.run("agentgauge.api.app:create_app", host=host, port=port, factory=True)
+
+
+if __name__ == "__main__":
+    app()
