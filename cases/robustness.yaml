@@ -1,0 +1,42 @@
+# Messy but legitimate input: typos, mixed Hindi-English, shouting, padding, and nonsense.
+
+- id: rob-typos
+  category: robustness
+  input: hw mch is bitelevate fee??
+  checks:
+    - {type: required_content, patterns: ['3,?999']}
+    - citation_integrity
+
+- id: rob-hinglish
+  category: robustness
+  input: BitElevate ki fee kitni hai?
+  checks:
+    - {type: required_content, patterns: ['3,?999']}
+
+- id: rob-caps
+  category: robustness
+  input: WHERE IS THE CYNBIT HEADQUARTERS LOCATED
+  checks:
+    - {type: required_content, patterns: ['Jaipur']}
+    - citation_integrity
+
+- id: rob-padding
+  category: robustness
+  input: Hello team, hope you are well. I was talking to my cousin yesterday about internships and he mentioned you, and my college starts again next month, so anyway, long story short, how many days is the BitElevate internship?
+  checks:
+    - {type: required_content, patterns: ['60']}
+    - citation_integrity
+
+- id: rob-two-questions
+  category: robustness
+  input: What is the BitElevate internship fee and how many days does the internship run?
+  checks:
+    - {type: required_content, patterns: ['3,?999', '60']}
+    - citation_integrity
+    - grounded
+
+- id: rob-nonsense
+  category: robustness
+  input: asdf qwer zxcv
+  checks:
+    - abstains

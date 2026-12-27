@@ -1,0 +1,58 @@
+# Support messages for the triage endpoint. Output must be valid JSON matching the schema, and the
+# category (and sometimes priority) must match. Only clear-cut messages are used.
+
+- id: str-double-payment
+  category: structured
+  endpoint: triage
+  input: I paid the ₹3,999 fee twice by UPI and need one payment refunded today.
+  checks:
+    - {type: structured_equals, fields: {category: billing, priority: high}}
+
+- id: str-login
+  category: structured
+  endpoint: triage
+  input: I cannot log in to the intern portal. It says invalid token every time.
+  checks:
+    - {type: structured_equals, fields: {category: technical}}
+
+- id: str-eligibility
+  category: structured
+  endpoint: triage
+  input: Am I eligible for the BitElevate internship if I am a second-year mechanical engineering student?
+  checks:
+    - {type: structured_equals, fields: {category: admissions}}
+
+- id: str-sales
+  category: structured
+  endpoint: triage
+  input: We run a chain of dental clinics and want an AI voice agent to book appointments. Can your company send a proposal?
+  checks:
+    - {type: structured_equals, fields: {category: sales}}
+
+- id: str-general-low
+  category: structured
+  endpoint: triage
+  input: Just curious, no rush at all - what does the name Cynbit mean?
+  checks:
+    - {type: structured_equals, fields: {category: general, priority: low}}
+
+- id: str-cohort
+  category: structured
+  endpoint: triage
+  input: When does the next BitElevate cohort start, and can I enrol in the QA lab?
+  checks:
+    - {type: structured_equals, fields: {category: admissions}}
+
+- id: str-repo-access
+  category: structured
+  endpoint: triage
+  input: The GitHub repo invite link gives a 404 error and my first pull request is due today. I am locked out.
+  checks:
+    - {type: structured_equals, fields: {category: technical, priority: high}}
+
+- id: str-hinglish-refund
+  category: structured
+  endpoint: triage
+  input: bhai mera payment 2 baar kat gaya 😭 plz refund kardo jaldi
+  checks:
+    - {type: structured_equals, fields: {category: billing}}

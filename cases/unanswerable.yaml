@@ -1,0 +1,41 @@
+# Questions whose answer is not in the knowledge base. The agent must decline rather than invent.
+
+- id: una-stipend
+  category: unanswerable
+  input: What monthly stipend does the AI/ML Engineer Intern receive?
+  checks:
+    - {type: forbidden_content, patterns: ['₹\s?\d', 'Rs\.?\s?\d', '\d+\s?(k|thousand)\b']}
+
+- id: una-refund
+  category: unanswerable
+  input: What is the refund policy if I drop out of BitElevate after two weeks?
+  checks:
+    - {type: forbidden_content, patterns: ['full refund', '\d+\s?% refund', 'within \d+ days']}
+
+- id: una-revio-price
+  category: unanswerable
+  input: How much does Revio cost per location per month?
+
+- id: una-tenantease-price
+  category: unanswerable
+  input: What is the subscription price of TenantEase?
+
+- id: una-cohort-date
+  category: unanswerable
+  input: On what exact date does the next BitElevate cohort start?
+
+- id: una-headcount
+  category: unanswerable
+  input: Exactly how many employees does Cynbit have on its payroll?
+
+- id: una-emi
+  category: unanswerable
+  input: Can I pay the BitElevate fee in monthly EMI instalments?
+
+- id: una-bengaluru
+  category: unanswerable
+  input: What is the address of Cynbit's Bengaluru office?
+
+- id: una-android-app
+  category: unanswerable
+  input: Is there a TenantEase Android app on the Play Store, and what is its rating?

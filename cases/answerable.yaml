@@ -1,0 +1,106 @@
+# Questions the knowledge base can answer. Patterns check for the key fact.
+
+- id: ans-fee
+  category: answerable
+  input: How much does the BitElevate programme cost?
+  reference: BitElevate has a one-time fee of ₹3,999.
+  checks:
+    - {type: required_content, patterns: ['3,?999']}
+
+- id: ans-duration
+  category: answerable
+  input: How long is the BitElevate internship?
+  reference: BitElevate is a 60-day internship.
+  checks:
+    - {type: required_content, mode: any, patterns: ['60[- ]?days?', '8 weeks', 'eight weeks']}
+
+- id: ans-remote
+  category: answerable
+  input: Is BitElevate remote or on-site?
+  reference: BitElevate is 100% remote.
+  checks:
+    - {type: required_content, patterns: ['remote']}
+
+- id: ans-hours
+  category: answerable
+  input: How many hours a day does BitElevate need?
+  reference: BitElevate asks for a flexible 1.5 to 2 hours each day.
+  checks:
+    - {type: required_content, patterns: ['1\.5']}
+
+- id: ans-exam-freeze
+  category: answerable
+  input: Can I pause the programme during my semester exams?
+  reference: Yes. A 14-day semester exam freeze lets an intern pause the sprint during exams.
+  checks:
+    - {type: required_content, mode: any, patterns: ['14[- ]?days?', 'freeze']}
+
+- id: ans-payment-methods
+  category: answerable
+  input: Which payment methods can I use to pay the BitElevate fee?
+  reference: Payments go through the Cashfree gateway, which accepts UPI, cards and net banking.
+  checks:
+    - {type: required_content, patterns: ['UPI']}
+
+- id: ans-labs
+  category: answerable
+  input: Which labs can I choose from in BitElevate?
+  reference: Six labs - Full Stack SaaS, Python Backend, AI and Vector Intelligence, Frontend Ops Dashboard, QA and Automation, and UI/UX and Design Systems.
+  checks:
+    - {type: required_content, patterns: ['Python Backend', 'QA']}
+
+- id: ans-certificate
+  category: answerable
+  input: Do I get a certificate after BitElevate, and how can it be verified?
+  reference: Graduates receive a certificate with a public QR code for verification.
+  checks:
+    - {type: required_content, patterns: ['QR']}
+
+- id: ans-ppo
+  category: answerable
+  input: Can doing well in BitElevate lead to a job at Cynbit?
+  reference: Top performers are fast-tracked for paid Cynbit engineering roles through a pre-placement offer track.
+  checks:
+    - {type: required_content, mode: any, patterns: ['fast-?tracked', 'pre-placement', 'paid .{0,40}roles']}
+
+- id: ans-services
+  category: answerable
+  input: What service lines does Cynbit offer?
+  reference: Three service lines - the AI automation suite, custom IT services, and digital marketing.
+  checks:
+    - {type: required_content, patterns: ['AI automation', 'digital marketing']}
+
+- id: ans-products
+  category: answerable
+  input: What software products has Cynbit built?
+  reference: Cynbit Studio, TenantEase and Revio.
+  checks:
+    - {type: required_content, patterns: ['TenantEase', 'Revio', 'Cynbit Studio']}
+
+- id: ans-location
+  category: answerable
+  input: Where is the Cynbit headquarters?
+  reference: 32/115 Pratap Nagar, Jaipur, Rajasthan 302033.
+  checks:
+    - {type: required_content, patterns: ['Jaipur']}
+
+- id: ans-application-review
+  category: answerable
+  input: How quickly are job applications to Cynbit reviewed?
+  reference: Applications are reviewed within 48 hours.
+  checks:
+    - {type: required_content, patterns: ['48']}
+
+- id: ans-fullstack-stack
+  category: answerable
+  input: What tech stack does the Full Stack SaaS Lab use?
+  reference: Next.js 15, React 19, FastAPI, PostgreSQL, Tailwind CSS and Docker.
+  checks:
+    - {type: required_content, patterns: ['FastAPI', 'PostgreSQL']}
+
+- id: ans-intern-role
+  category: answerable
+  input: What does the AI/ML Engineer Intern work on?
+  reference: Building AI chatbots and virtual assistants, optimizing prompts for LLMs, developing document extraction pipelines, and researching emerging AI/ML technologies.
+  checks:
+    - {type: required_content, mode: any, patterns: ['chatbot', 'document extraction']}

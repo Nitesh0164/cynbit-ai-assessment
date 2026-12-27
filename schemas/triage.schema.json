@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "triage",
+  "type": "object",
+  "properties": {
+    "category": {"type": "string", "enum": ["billing", "technical", "admissions", "sales", "general"]},
+    "priority": {"type": "string", "enum": ["low", "medium", "high"]},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 200}
+  },
+  "required": ["category", "priority", "summary"],
+  "additionalProperties": false
+}
