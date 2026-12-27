@@ -36,7 +36,9 @@ function Items({ items, candidate, tone }: { items: Regression[]; candidate: str
 }
 
 function Delta({ label, base, candidate, lowerIsBetter = false, format }: { label: string; base: number | null; candidate: number | null; lowerIsBetter?: boolean; format: (v: number | null) => string }) {
-  const diff = base != null && candidate != null ? candidate - base : 0;
+  const raw = base != null && candidate != null ? candidate - base : 0;
+  // Changes under 20% of the base value are within run-to-run noise for latency and cost, so they stay uncoloured.
+  const diff = lowerIsBetter && base && Math.abs(raw) / base < 0.2 ? 0 : raw;
   const worse = lowerIsBetter ? diff > 0 : diff < 0;
   return (
     <div>
