@@ -461,3 +461,21 @@ Nothing is published or deployed until implementation, testing, documentation an
 2. Whether the chosen low-cost model supports structured-output mode, temperature 0 and a seed.
 3. RAGTruth's exact field names and whether it ships a train and test split.
 4. Real token counts per calibration item, from a five-item pilot, before the batch.
+
+## 15. Changes made during implementation
+
+Recorded on 27 December 2026. Each item differs from the sections above; where they conflict, this section is current.
+
+| # | Change | Reason |
+|---|---|---|
+| I1 | Added an `agent_call` deterministic check to every case. It fails when the agent returns an error; the other checks for that case are then marked not scored. | An agent error must be visible as a failure, not as a set of unrelated check failures. |
+| I2 | Added a `structured_equals` deterministic check (a field must hold an accepted value). | Schema validity alone does not show that triage chose the right category. This is the "business rule" part of the structure check. |
+| I3 | The groundedness judge prompt was revised once. The first ("strict") prompt was scored on a held-out RAGTruth sample and flagged 72% of responses (precision 0.24). A second ("balanced") prompt was written using the tuning set only. Both were then scored on a new held-out sample that excludes the first one. Both prompts remain in the code; the balanced one is the default. | The first result showed the judge was too strict to be useful. Re-using the first held-out sample to report the revised prompt would have overstated it. |
+| I4 | Calibration uses the RAGTruth question-answering task only: 100 tuning responses from the train split and 300 held-out responses from the test split. | It is the task closest to the reference agent. Summarisation and data-to-text have different error patterns. |
+| I5 | Mock-mode experiment results are written to `results/mock/`, live results to `results/`. | Scripted results must never be mistaken for results from a real model. |
+| I6 | The scripted mock agent fails four cases at baseline (typos, Hindi-English, padded input, one unanswerable question). The tests pin that exact set. | The mock matches words and is not a model. Tuning it until everything passes would say nothing and would hide that the checks work. |
+| I7 | Added `GET /api/experiments` (which results exist) and a `source=live|mock` parameter on `GET /api/experiments/{name}`. | The dashboard needs to know which result files exist before requesting them. |
+| I8 | A failed model call is charged to the budget at its reserved worst-case cost, unless the API rejected the request before processing it. | A timed-out request may still be billed. Over-counting spend is the safe direction. |
+| I9 | The model comparison reports "cases passing apart from the cost limit" next to the plain count. | The per-case cost limit is set for the default model, so a costlier model fails it on every case and the plain count hides everything else. |
+| I10 | The frontend has no component tests. It is covered by type-checking and a production build in CI. | Time. Backend behaviour, where the risk is, has 57 tests. |
+| I11 | Runs use one worker thread in mock mode and four in live mode. | Mock runs must be exactly repeatable. |
