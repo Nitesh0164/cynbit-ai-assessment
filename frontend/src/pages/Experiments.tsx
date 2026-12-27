@@ -114,7 +114,7 @@ function Calibration({ d }: { d: any }) {
             {Object.entries(d.dataset as Record<string, unknown>).map(([k, v]) => (
               <div key={k} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
                 <dt className="text-muted">{k.replace(/_/g, " ")}</dt>
-                <dd className="break-all sm:break-words">{String(v)}</dd>
+                <dd className="[overflow-wrap:anywhere]">{String(v)}</dd>
               </div>
             ))}
           </dl>
