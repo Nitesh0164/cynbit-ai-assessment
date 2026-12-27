@@ -36,6 +36,8 @@ def _pct(value: float | None) -> str:
 def print_summary(svc: Services, run: dict) -> None:
     s = summarise(svc.store, run["id"])
     mode = "MOCK (scripted, not a real model)" if run["simulated"] else "live"
+    if run.get("origin") == "recorded":
+        mode = "live (recorded snapshot, not run on this machine)"
     _echo(f"\nRun {run['id']}  status={run['status']}  mode={mode}")
     _echo(
         f"  agent model: {run['agent_model']}   judge: {run['judge_model'] or 'none'}   faults: {run['faults'] or 'none'}"
@@ -178,11 +180,36 @@ def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
     """Start the API and dashboard."""
     import uvicorn
 
-    if host not in ("127.0.0.1", "localhost", "::1") and get_settings().live:
-        _echo("Refusing to expose live mode on a public address. Set DEMO_MODE=true for a read-only server.")
-        raise typer.Exit(2)
+    from agentgauge.api.app import create_app
 
-    uvicorn.run("agentgauge.api.app:create_app", host=host, port=port, factory=True)
+    local = host in ("127.0.0.1", "localhost", "::1")
+    if not local:
+        _echo("Serving on a non-local address: read-only. Nothing can be started and no model call can be made.")
+    elif get_settings().live:
+        _echo("Live mode: runs started from this machine make paid calls, limited by the budget guard.")
+    else:
+        _echo("MOCK MODE: no API key is set. New runs use a scripted stand-in, not a real model.")
+    uvicorn.run(create_app(local_interactive=local, read_only=not local), host=host, port=port)
+
+
+@app.command("export-runs")
+def export_runs_command(
+    run_ids: list[str] = typer.Argument(..., help="Finished live runs to record."),
+    out: str = typer.Option("", help="Output file. Default: results/recorded_runs.json"),
+) -> None:
+    """Record finished live runs so they can be inspected later without an API key."""
+    from pathlib import Path
+
+    from agentgauge.recorded import FILE_NAME, export_runs
+
+    svc = _services(False)
+    path = Path(out) if out else svc.settings.results_dir / FILE_NAME
+    try:
+        count = export_runs(svc.store, run_ids, path)
+    except ValueError as exc:
+        _echo(str(exc))
+        raise typer.Exit(2) from None
+    _echo(f"Recorded {count} runs in {path}")
 
 
 if __name__ == "__main__":

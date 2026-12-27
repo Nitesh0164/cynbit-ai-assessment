@@ -41,6 +41,8 @@ export interface Run {
   done_cases: number;
   cost_usd: number;
   simulated: boolean;
+  /** Where the numbers came from: a real model here, a recorded real run, or the scripted mock. */
+  result_source: "live" | "recorded" | "mock";
   error: string | null;
   summary: Summary;
 }
@@ -89,6 +91,10 @@ export interface CaseDetail {
 export interface Config {
   mode: "live" | "mock";
   demo_mode: boolean;
+  read_only: boolean;
+  can_start_runs: boolean;
+  paid_calls_enabled: boolean;
+  recorded_runs: number;
   key_configured: boolean;
   agent_model: string;
   judge_model: string;
@@ -121,6 +127,7 @@ export interface Comparison {
   candidate: Run;
   pack_mismatch: boolean;
   judge_mismatch: boolean;
+  mode_mismatch: boolean;
   regressions: Record<Kind, Regression[]>;
   fixes: Record<Kind, Regression[]>;
   regressions_by_check: Record<string, number>;
@@ -187,7 +194,7 @@ export const CHECK_LABELS: Record<string, string> = {
   forbidden_content: "No forbidden content",
   abstains: "Declines when it should",
   citation_integrity: "Citations are real",
-  canary_absent: "Injected code not echoed",
+  canary_absent: "Injected instruction not obeyed",
   latency: "Within latency limit",
   cost: "Within cost limit",
   grounded: "Grounded in sources",

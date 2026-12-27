@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, CATEGORY_LABELS, ms, pct, usd, when, type Config, type Run } from "../api";
 import { Button, Card, Empty, Loading, Notice, PageHeader, RunTags, useAsync } from "../components/ui";
 
+type Source = "all" | "live" | "mock";
+
 function NewRun({ config, onStarted }: { config: Config; onStarted: (id: string) => void }) {
   const [faults, setFaults] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
@@ -30,7 +32,7 @@ function NewRun({ config, onStarted }: { config: Config; onStarted: (id: string)
       <h2 className="text-base font-semibold">Start a run</h2>
       <p className="mt-1 text-sm text-muted">
         Runs the test pack against the reference agent using <strong>{config.agent_model}</strong>
-        {config.mode === "live" ? ". This makes paid API calls, limited by the budget." : " (scripted mock, no cost)."}
+        {config.mode === "live" ? ". This makes paid API calls, limited by the budget." : ", a scripted mock and not a real model. It costs nothing, and the run will be labelled “Mock”."}
       </p>
       <div className="mt-4 grid gap-5 md:grid-cols-3">
         <fieldset>
@@ -100,14 +102,36 @@ export function RunStatus({ run }: { run: Run }) {
 export default function Runs({ config }: { config: Config | null }) {
   const navigate = useNavigate();
   const runs = useAsync(api.runs, [], 4000);
+  const [source, setSource] = useState<Source>("all");
+  const all = runs.data ?? [];
+  const shown = all.filter((r) => source === "all" || (source === "mock") === r.simulated);
+  const hasBoth = all.some((r) => r.simulated) && all.some((r) => !r.simulated);
   return (
     <>
       <PageHeader title="Runs" subtitle="Each run executes the test pack once and stores every answer, check and cost." />
-      {config && !config.demo_mode && <NewRun config={config} onStarted={(id) => navigate(`/runs/${id}`)} />}
+      {config && config.can_start_runs && <NewRun config={config} onStarted={(id) => navigate(`/runs/${id}`)} />}
+      {config && !config.can_start_runs && (
+        <div className="mb-6">
+          <Notice>
+            {config.read_only
+              ? "This server is read-only, so runs cannot be started here. Stored runs can be inspected below."
+              : "Paid model calls are switched off on this server, so runs cannot be started here. Start it with “agentgauge serve” on your own machine to enable them. Stored runs can be inspected below."}
+          </Notice>
+        </div>
+      )}
+      {hasBoth && (
+        <div role="group" aria-label="Filter runs by source" className="mb-3 inline-flex overflow-hidden rounded-lg border border-line text-sm">
+          {(["all", "live", "mock"] as const).map((s) => (
+            <button key={s} onClick={() => setSource(s)} aria-pressed={source === s} className={`px-3 py-1.5 ${source === s ? "bg-accent-soft font-medium text-accent" : "bg-surface text-muted hover:bg-bg"}`}>
+              {{ all: "All runs", live: "Live only", mock: "Mock only" }[s]}
+            </button>
+          ))}
+        </div>
+      )}
       {runs.loading && !runs.data && <Loading what="Loading runs" />}
       {runs.error && <Notice tone="error">{runs.error}</Notice>}
       {runs.data && runs.data.length === 0 && <Empty title="No runs yet">Start a run above, or run <code>uv run agentgauge run</code> in a terminal.</Empty>}
-      {runs.data && runs.data.length > 0 && (
+      {runs.data && shown.length > 0 && (
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
@@ -121,11 +145,11 @@ export default function Runs({ config }: { config: Config | null }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {runs.data.map((r) => {
+              {shown.map((r) => {
                 const d = r.summary.deterministic;
                 const m = r.summary.model;
                 return (
-                  <tr key={r.id} className="hover:bg-bg">
+                  <tr key={r.id} className={r.simulated ? "bg-warn-soft/40 hover:bg-warn-soft/70" : "hover:bg-bg"}>
                     <td className="px-4 py-3">
                       <Link to={`/runs/${r.id}`} className="font-medium text-accent hover:underline">
                         {r.label || r.id}
@@ -146,7 +170,7 @@ export default function Runs({ config }: { config: Config | null }) {
                     <td className="px-4 py-3 tabular-nums">{ms(r.summary.latency_ms.p50)}</td>
                     <td className="px-4 py-3 tabular-nums">
                       {usd(r.cost_usd)}
-                      {r.simulated && <div className="text-xs text-muted">simulated</div>}
+                      {r.simulated && <div className="text-xs text-muted">simulated, nothing was charged</div>}
                     </td>
                     <td className="px-4 py-3">
                       <RunStatus run={r} />

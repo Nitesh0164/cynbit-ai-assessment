@@ -166,10 +166,48 @@ export function Meter({ value, tone = "accent", label }: { value: number | null;
   );
 }
 
-export function RunTags({ run }: { run: { simulated: boolean; faults: string[]; agent_model: string } }) {
+type Sourced = { simulated: boolean; result_source?: "live" | "recorded" | "mock" };
+const sourceOf = (run: Sourced) => run.result_source ?? (run.simulated ? "mock" : "live");
+
+/** One label, used everywhere a run is shown, so a mock run can never pass for a real one. */
+export function SourceBadge({ run }: { run: Sourced }) {
+  const source = sourceOf(run);
+  if (source === "mock")
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-warn/40 bg-warn-soft px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-warn">
+        <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+          <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        </svg>
+        Mock · not a real model
+      </span>
+    );
+  return <Pill tone="accent">{source === "recorded" ? "Live · recorded" : "Live"}</Pill>;
+}
+
+/** Shown above any result that came from the scripted mock, or from a recorded snapshot. */
+export function SourceNotice({ run }: { run: Sourced }) {
+  const source = sourceOf(run);
+  if (source === "mock")
+    return (
+      <Notice tone="warn">
+        <strong>Mock results, not a real AI evaluation.</strong> These answers came from a scripted word-matcher that stands in for a model so the software can run offline. They show that
+        the harness works; they say nothing about how any real model behaves.
+      </Notice>
+    );
+  if (source === "recorded")
+    return (
+      <Notice>
+        <strong>Recorded live run.</strong> A real model produced these answers on the author’s machine. They are stored in the repository and shown here read-only; viewing them makes
+        no model call and costs nothing.
+      </Notice>
+    );
+  return null;
+}
+
+export function RunTags({ run }: { run: Sourced & { faults: string[]; agent_model: string } }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <Pill tone={run.simulated ? "warn" : "accent"}>{run.simulated ? "Mock (scripted)" : "Live"}</Pill>
+      <SourceBadge run={run} />
       <Pill>{run.agent_model}</Pill>
       {run.faults.map((f) => (
         <Pill key={f} tone="warn">

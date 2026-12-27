@@ -1,5 +1,15 @@
 """REST API and static hosting for the dashboard.
 
+Reading results is always allowed and never costs anything. Starting work is restricted:
+
+- In read-only mode (DEMO_MODE, or a server bound to a public address) nothing can be started.
+- Paid model calls are off unless the server was started for local interactive use
+  (`agentgauge serve` on a loopback address). An application object created any other way, for
+  example by a process manager behind a reverse proxy, cannot spend money.
+- Even then, each paid request must come straight from this machine: a loopback client address,
+  no proxy headers and no cross-site origin. Behind a reverse proxy every client looks like
+  127.0.0.1, which is why the address alone is not trusted.
+
 Paid work that can be started from here is limited to one test-pack run or one agent call at a
 time, each behind the budget guard. Experiments are run from the command line only.
 """
@@ -10,6 +20,7 @@ import json
 import re
 import threading
 from typing import Literal
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
@@ -27,6 +38,12 @@ from refagent.agent import FAULTS, AgentConfig, ReferenceAgent
 
 EXPERIMENT_NAMES = ("faults", "calibration", "stability", "models")
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
+LOCAL_ORIGIN_HOSTS = {"127.0.0.1", "localhost", "::1"}
+# Any of these means the request passed through a proxy, so its client address proves nothing.
+PROXY_HEADERS = (
+    "forwarded", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-server",
+    "x-real-ip", "via", "cf-connecting-ip", "true-client-ip", "x-original-forwarded-for",
+)  # fmt: skip
 _SAFE_NAME = re.compile(r"^[a-z0-9_-]+$")
 
 
@@ -47,12 +64,20 @@ class TriageRequest(BaseModel):
     faults: list[str] = Field(default_factory=list)
 
 
-def create_app(services: Services | None = None) -> FastAPI:
+def create_app(services: Services | None = None, local_interactive: bool = False, read_only: bool = False) -> FastAPI:
+    """Build the application.
+
+    local_interactive: allow paid model calls from this machine. Off by default; `agentgauge serve`
+        turns it on only when it binds to a loopback address.
+    read_only: refuse every request that starts work. Always on in DEMO_MODE.
+    """
     svc = services or build_services()
     settings = svc.settings
+    read_only = read_only or settings.demo_mode
+    paid = settings.live or not svc.provider.simulated
     app = FastAPI(title="AgentGauge", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
-    if not settings.demo_mode:
-        # Outside the read-only demo the server is for local use only. Checking the Host header stops
+    if not read_only:
+        # Outside read-only mode the server is for local use only. Checking the Host header stops
         # another website from reaching it by pointing its own domain name at 127.0.0.1.
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"])
 
@@ -77,16 +102,30 @@ def create_app(services: Services | None = None) -> FastAPI:
         if unknown:
             raise HTTPException(422, f"Unknown fault flags: {unknown}")
 
-    def read_only(request: Request) -> None:
-        if settings.demo_mode:
-            raise HTTPException(403, "This is a read-only demo. Clone the repository to run it yourself.")
-        # Paid calls can be started only from the machine the server runs on, never from a remote browser.
+    def may_start_work(request: Request) -> None:
+        if read_only:
+            raise HTTPException(403, "This server is read-only. Clone the repository to run it yourself.")
+        if not paid:
+            return  # the scripted mock costs nothing
+        if not local_interactive:
+            raise HTTPException(
+                403, "Paid model calls are disabled on this server. Run `agentgauge serve` on your own machine."
+            )
         host = request.client.host if request.client else ""
-        if settings.live and host not in LOCAL_HOSTS:
+        if host not in LOCAL_HOSTS:
             raise HTTPException(403, "Live runs can be started only from the machine running AgentGauge.")
+        if any(name in request.headers for name in PROXY_HEADERS):
+            raise HTTPException(403, "Paid model calls are refused for requests that arrive through a proxy.")
+        origin = request.headers.get("origin")
+        if (origin and urlsplit(origin).hostname not in LOCAL_ORIGIN_HOSTS) or request.headers.get(
+            "sec-fetch-site"
+        ) == "cross-site":
+            raise HTTPException(403, "Paid model calls are refused for requests from another website.")
 
     def run_view(run: dict) -> dict:
-        return {**run, "summary": summarise(svc.store, run["id"])}
+        # "result_source" says in one word where the numbers came from, so no client has to infer it.
+        source = "mock" if run["simulated"] else "recorded" if run.get("origin") == "recorded" else "live"
+        return {**run, "result_source": source, "summary": summarise(svc.store, run["id"])}
 
     def agent(faults: list[str]) -> ReferenceAgent:
         return ReferenceAgent(
@@ -110,6 +149,10 @@ def create_app(services: Services | None = None) -> FastAPI:
         return {
             "mode": settings.mode,
             "demo_mode": settings.demo_mode,
+            "read_only": read_only,
+            "can_start_runs": not read_only and (not paid or local_interactive),
+            "paid_calls_enabled": paid and local_interactive and not read_only,
+            "recorded_runs": sum(1 for r in svc.store.list_runs() if r.get("origin") == "recorded"),
             "key_configured": settings.key_configured,
             "agent_model": settings.agent_model,
             "judge_model": settings.default_judge_model,
@@ -137,7 +180,7 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     @app.post("/api/runs", status_code=202)
     def start_run(body: RunRequest, request: Request) -> dict:
-        read_only(request)
+        may_start_work(request)
         check_faults(body.faults)
         unknown = sorted(set(body.categories) - set(CATEGORIES))
         if unknown:
@@ -245,7 +288,7 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     @app.post("/api/runs/{run_id}/cancel")
     def cancel_run(run_id: str, request: Request) -> dict:
-        read_only(request)
+        may_start_work(request)
         get_run_or_404(run_id)
         event = cancels.get(run_id)
         if event is None:
@@ -291,13 +334,13 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     @app.post("/api/agent/ask")
     def agent_ask(body: AskRequest, request: Request) -> dict:
-        read_only(request)
+        may_start_work(request)
         check_faults(body.faults)
         return call_agent(agent(body.faults).ask, body.question)
 
     @app.post("/api/agent/triage")
     def agent_triage(body: TriageRequest, request: Request) -> dict:
-        read_only(request)
+        may_start_work(request)
         check_faults(body.faults)
         return call_agent(agent(body.faults).triage, body.message)
 

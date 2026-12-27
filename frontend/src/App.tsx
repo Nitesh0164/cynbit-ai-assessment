@@ -53,9 +53,11 @@ export default function App() {
           </nav>
           <div className="ml-auto flex items-center gap-3 text-xs text-muted">
             {c && (
-              <span className="hidden md:inline">
-                {c.mode === "live" ? `Live · ${c.agent_model}` : "Mock mode"}
-              </span>
+              c.mode === "live" ? (
+                <span className="hidden md:inline">Live · {c.agent_model}</span>
+              ) : (
+                <span className="rounded-full border border-warn/40 bg-warn-soft px-2.5 py-1 font-semibold uppercase tracking-wide text-warn">Mock mode</span>
+              )
             )}
             {b && (
               <span className="rounded-full border border-line bg-bg px-2.5 py-1 font-medium tabular-nums text-ink" title="Real spend recorded in the usage ledger">
@@ -69,9 +71,17 @@ export default function App() {
         {c && c.mode === "mock" && (
           <div className="mb-6">
             <Notice tone="warn">
-              <strong>Mock mode.</strong> {c.demo_mode ? "This is a read-only demo." : "No API key is configured, so new runs use a scripted stand-in, not a real model."}{" "}
-              Stored live results are still shown and are labelled with the model that produced them.
+              <strong>Mock mode: no API key is configured.</strong>{" "}
+              {c.read_only ? "This server is read-only." : "Anything you run here uses a scripted stand-in, not a real model, and is labelled “Mock”."}{" "}
+              {c.recorded_runs > 0
+                ? `${c.recorded_runs} recorded live runs and the live experiment results can be inspected without a key; they are labelled “Live”.`
+                : "Live experiment results recorded earlier can still be inspected and are labelled “Live”."}
             </Notice>
+          </div>
+        )}
+        {c && c.mode === "live" && c.read_only && (
+          <div className="mb-6">
+            <Notice>This server is read-only. Stored results can be inspected; nothing can be started and no model call can be made.</Notice>
           </div>
         )}
         {config.error && (

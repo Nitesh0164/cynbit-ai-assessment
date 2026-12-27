@@ -48,6 +48,8 @@ def compare_runs(store: Store, base_id: str, candidate_id: str) -> dict:
         "pack_mismatch": base_run["pack_hash"] != cand_run["pack_hash"],
         # Model-based verdicts from two different judges are not comparable.
         "judge_mismatch": base_run["judge_model"] != cand_run["judge_model"],
+        # A scripted mock run and a real model run measure different things.
+        "mode_mismatch": bool(base_run["simulated"]) != bool(cand_run["simulated"]),
         "regressions": split(regressions),
         "fixes": split(fixes),
         "regressions_by_check": dict(sorted(by_check.items())),

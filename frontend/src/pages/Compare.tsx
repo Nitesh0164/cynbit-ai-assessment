@@ -10,7 +10,7 @@ function RunSelect({ label, value, runs, onChange }: { label: string; value: str
         <option value="">Choose a run…</option>
         {runs.map((r) => (
           <option key={r.id} value={r.id}>
-            {(r.label || r.id) + (r.simulated ? " · mock" : ` · ${r.agent_model}`) + (r.faults.length ? ` · fault: ${r.faults.join(",")}` : "")}
+            {(r.simulated ? "[MOCK] " : "") + (r.label || r.id) + (r.simulated ? "" : ` · ${r.agent_model}${r.result_source === "recorded" ? " · recorded" : ""}`) + (r.faults.length ? ` · fault: ${r.faults.join(",")}` : "")}
           </option>
         ))}
       </select>
@@ -58,6 +58,16 @@ function Report({ c }: { c: Comparison }) {
   const sc = c.summary.candidate;
   return (
     <div className="space-y-4">
+      {c.mode_mismatch && (
+        <Notice tone="error">
+          <strong>One of these runs is a scripted mock and the other used a real model.</strong> The differences below compare two different things and say nothing about a regression.
+        </Notice>
+      )}
+      {!c.mode_mismatch && c.base.simulated && c.candidate.simulated && (
+        <Notice tone="warn">
+          <strong>Both runs are mock runs.</strong> This shows how regression detection works; it is not a real AI evaluation.
+        </Notice>
+      )}
       {c.pack_mismatch && <Notice tone="warn">These runs used different versions of the test pack, so differences may come from the tests, not the agent.</Notice>}
       {c.judge_mismatch && <Notice tone="warn">These runs used different judges, so the “Judged by AI” differences below are not comparable.</Notice>}
       <Notice tone={det.length ? "error" : "info"}>

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { api, CATEGORY_LABELS, ms, pct, usd, when } from "../api";
-import { Card, Empty, KindTag, Loading, Meter, Notice, PageHeader, RunTags, Stat, useAsync } from "../components/ui";
+import { Card, Empty, KindTag, Loading, Meter, Notice, PageHeader, RunTags, SourceNotice, Stat, useAsync } from "../components/ui";
 
 export default function Overview() {
   const runs = useAsync(api.runs, [], 8000);
@@ -26,10 +26,11 @@ export default function Overview() {
         </Empty>
       ) : (
         <div className="space-y-4">
+          <SourceNotice run={latest} />
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold">
-                Latest baseline run: <Link to={`/runs/${latest.id}`} className="text-accent hover:underline">{latest.label || latest.id}</Link>
+                {latest.simulated ? "Latest mock run" : "Latest baseline run"}: <Link to={`/runs/${latest.id}`} className="text-accent hover:underline">{latest.label || latest.id}</Link>
               </h2>
               <span className="text-xs text-muted">{when(latest.created_at)}</span>
             </div>
@@ -49,7 +50,7 @@ export default function Overview() {
                   <Stat
                     label="Judge recall / precision"
                     value={j ? `${pct(j.recall)} / ${pct(j.precision)}` : "n/a"}
-                    hint={j ? <Link to="/experiments" className="underline">measured on {j.n} human-labelled responses</Link> : "run the calibration experiment"}
+                    hint={j ? <Link to="/experiments" className="underline">live experiment on {j.n} human-labelled responses</Link> : "run the calibration experiment"}
                   />
                 </div>
               </div>
@@ -86,7 +87,7 @@ export default function Overview() {
             </Card>
           </div>
           <Notice tone="warn">
-            <strong>What this does not show.</strong> The test pack is small and self-written. The injection cases cover known attack patterns only, so passing them does not mean prompt injection is solved. The AI judge
+            <strong>What this does not show.</strong> The test pack is small and self-written, so passing every code check on it does not show that an agent is accurate in general. The injection cases cover known attack patterns only, so passing them does not mean prompt injection is solved. The AI judge
             misses some unsupported answers and raises many false alarms.
           </Notice>
         </div>

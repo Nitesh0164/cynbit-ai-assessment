@@ -104,16 +104,40 @@ def test_live_mode_refuses_paid_calls_from_a_remote_browser(tmp_path):
     assert settings.live
     services = build_services(settings.model_copy(update={"force_mock": True}), Store(":memory:"))
     services.settings = settings  # live settings, but the provider stays the offline mock
-    app = create_app(services)
+    app = create_app(services, local_interactive=True)
     remote = TestClient(app, client=("203.0.113.9", 50000))
     assert remote.post("/api/runs", json={"judge": "none"}).status_code == 403
     assert remote.post("/api/agent/ask", json={"question": "What is the fee?"}).status_code == 403
     assert remote.get("/api/runs").status_code == 200
     local = TestClient(app, client=("127.0.0.1", 50000))
-    assert (
-        local.post("/api/agent/ask", json={"question": "How much does the BitElevate programme cost?"}).status_code
-        == 200
-    )
+    question = {"question": "How much does the BitElevate programme cost?"}
+    assert local.post("/api/agent/ask", json=question).status_code == 200
+    # Behind a reverse proxy every client looks local, so proxy headers and foreign origins are refused too.
+    for headers in (
+        {"X-Forwarded-For": "203.0.113.9"},
+        {"Forwarded": "for=203.0.113.9"},
+        {"Via": "1.1 proxy"},
+        {"Origin": "https://evil.example"},
+        {"Sec-Fetch-Site": "cross-site"},
+    ):
+        assert local.post("/api/agent/ask", json=question, headers=headers).status_code == 403, headers
+        assert local.post("/api/runs", json={"judge": "none"}, headers=headers).status_code == 403, headers
+    assert local.post("/api/agent/ask", json=question, headers={"Origin": "http://127.0.0.1:8000"}).status_code == 200
+    config = local.get("/api/config").json()
+    assert config["paid_calls_enabled"] is True and config["can_start_runs"] is True
+
+    # An application created any other way cannot spend money, even for a local client.
+    default = TestClient(create_app(services), client=("127.0.0.1", 50000))
+    assert default.post("/api/agent/ask", json=question).status_code == 403
+    assert default.post("/api/runs", json={"judge": "none"}).status_code == 403
+    config = default.get("/api/config").json()
+    assert config["paid_calls_enabled"] is False and config["can_start_runs"] is False
+    assert default.get("/api/runs").status_code == 200
+
+    # A server bound to a public address is read-only whatever the mode.
+    public = TestClient(create_app(services, read_only=True), client=("127.0.0.1", 50000))
+    assert public.post("/api/runs", json={"judge": "none"}).status_code == 403
+    assert public.get("/api/config").json()["read_only"] is True
 
 
 def test_cli_exit_codes(tmp_path, monkeypatch):

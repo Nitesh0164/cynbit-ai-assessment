@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS runs (
     done_cases INTEGER NOT NULL DEFAULT 0,
     cost_usd REAL NOT NULL DEFAULT 0,
     simulated INTEGER NOT NULL DEFAULT 0,
-    error TEXT
+    error TEXT,
+    origin TEXT NOT NULL DEFAULT 'local'
 );
 CREATE TABLE IF NOT EXISTS case_results (
     run_id TEXT NOT NULL,
@@ -96,6 +97,9 @@ class Store:
         self._conn.row_factory = sqlite3.Row
         with self._tx() as cur:
             cur.executescript(SCHEMA)
+            # Databases created before the "origin" column existed are upgraded in place.
+            if "origin" not in {row["name"] for row in cur.execute("PRAGMA table_info(runs)").fetchall()}:
+                cur.execute("ALTER TABLE runs ADD COLUMN origin TEXT NOT NULL DEFAULT 'local'")
 
     @contextmanager
     def _tx(self) -> Iterator[sqlite3.Cursor]:
@@ -149,6 +153,35 @@ class Store:
                     int(run["simulated"]),
                 ),
             )
+
+    def import_run(self, run: dict, cases: list[dict]) -> None:
+        """Insert a complete, finished live run from a recorded snapshot. Nothing is added to the ledger."""
+        with self._tx() as cur:
+            cur.execute(
+                "INSERT INTO runs (id, created_at, finished_at, status, label, provider, agent_model, judge, "
+                "judge_model, faults, pack_hash, prompt_hash, total_cases, done_cases, cost_usd, simulated, error, "
+                "origin) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,0,?,'recorded')",
+                (
+                    run["id"],
+                    run["created_at"],
+                    run.get("finished_at"),
+                    "done",
+                    run.get("label"),
+                    run["provider"],
+                    run["agent_model"],
+                    run["judge"],
+                    run.get("judge_model"),
+                    json.dumps(sorted(run.get("faults") or [])),
+                    run["pack_hash"],
+                    run["prompt_hash"],
+                    int(run["total_cases"]),
+                    float(run.get("cost_usd") or 0),
+                    run.get("error"),
+                ),
+            )
+            for case in cases:
+                checks = [{**c, "check": c["check_name"]} for c in case.get("checks", [])]
+                self.save_case(run["id"], case, checks)
 
     def update_run(self, run_id: str, **fields: object) -> None:
         if not fields:
