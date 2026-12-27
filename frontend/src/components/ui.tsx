@@ -1,29 +1,60 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Kind, Status } from "../api";
 
-export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], pollMs = 0) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+/**
+ * Loads data and reloads it when `deps` change or on a timer.
+ *
+ * Data belongs to the request that produced it. When `deps` change, the old data is hidden at once
+ * (the hook reports "loading") so a view never renders with data meant for another view. Pass
+ * `keepStale` where the old data is still the right shape and a brief flash of "loading" would be
+ * worse, such as a table that refreshes while a run is in progress.
+ */
+export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], pollMs = 0, keepStale = false) {
+  type State = { load: unknown; data: T | null; error: string | null };
+  const [state, setState] = useState<State>({ load: null, data: null, error: null });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const load = useCallback(fn, deps);
+  const latest = useRef(load);
+  latest.current = load;
   const reload = useCallback(() => {
     return load()
       .then((d) => {
-        setData(d);
-        setError(null);
+        // A slow answer to an earlier request must not replace the current one.
+        if (latest.current === load) setState({ load, data: d, error: null });
       })
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLoading(false));
+      .catch((e: Error) => {
+        if (latest.current === load) setState((s) => ({ load, data: s.load === load ? s.data : null, error: e.message }));
+      });
   }, [load]);
   useEffect(() => {
-    setLoading(true);
     void reload();
     if (!pollMs) return;
     const timer = setInterval(() => void reload(), pollMs);
     return () => clearInterval(timer);
   }, [reload, pollMs]);
-  return { data, error, loading, reload };
+  const current = state.load === load;
+  return {
+    data: current || keepStale ? state.data : null,
+    error: current ? state.error : null,
+    loading: !current,
+    reload,
+  };
+}
+
+/** Shows a message instead of a blank page if a screen fails to render. */
+export class ErrorBoundary extends Component<{ children: ReactNode }, { message: string | null }> {
+  state = { message: null as string | null };
+  static getDerivedStateFromError(error: Error) {
+    return { message: error.message };
+  }
+  render() {
+    if (this.state.message === null) return this.props.children;
+    return (
+      <Notice tone="error">
+        This page could not be displayed ({this.state.message}). <a href="/" className="underline">Go to the overview</a> or reload the page.
+      </Notice>
+    );
+  }
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {

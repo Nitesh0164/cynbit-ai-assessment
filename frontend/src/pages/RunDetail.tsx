@@ -143,7 +143,7 @@ export default function RunDetail() {
   const runState = useAsync(() => api.run(runId), [runId], 2500);
   const run = runState.data;
   const active = run?.status === "running" || run?.status === "queued";
-  const cases = useAsync(() => api.runCases(runId), [runId, run?.done_cases, run?.status]);
+  const cases = useAsync(() => api.runCases(runId), [runId, run?.done_cases, run?.status], 0, true);
 
   const rows = useMemo(() => {
     let list: CaseRow[] = cases.data ?? [];

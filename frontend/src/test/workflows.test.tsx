@@ -6,8 +6,14 @@ import App from "../App";
 import { StatusBadge } from "../components/ui";
 import Compare from "../pages/Compare";
 import Overview from "../pages/Overview";
+import Experiments from "../pages/Experiments";
 import RunDetail from "../pages/RunDetail";
 import Runs from "../pages/Runs";
+import calibration from "../../../results/calibration.json";
+import faults from "../../../results/faults.json";
+import mockFaults from "../../../results/mock/faults.json";
+import models from "../../../results/models.json";
+import stability from "../../../results/stability.json";
 import { caseDetail, caseRows, comparison, config, fakeApi, mockRun, run } from "./fixtures";
 
 const budget = { budget_usd: 2, spent_usd: 1.345, remaining_usd: 0.655, calls: 3859, simulated_calls: 10, by_purpose: [], by_model: [] };
@@ -234,5 +240,36 @@ describe("status badge", () => {
     expect(screen.getByText("Fail")).toBeInTheDocument();
     rerender(<StatusBadge status="skipped" kind="model" />);
     expect(screen.getByText("Not scored")).toBeInTheDocument();
+  });
+});
+
+describe("experiments page", () => {
+  const index = (over = {}) => ({ experiments: { calibration: { live: true, mock: true }, faults: { live: true, mock: true }, stability: { live: true, mock: true }, models: { live: true, mock: true }, ...over }, extra_calibrations: [] });
+
+  it("shows every recorded live experiment and survives switching between them", async () => {
+    fakeApi({
+      "GET /experiments": index(),
+      "GET /experiments/calibration?source=live": calibration,
+      "GET /experiments/faults?source=live": faults,
+      "GET /experiments/stability?source=live": stability,
+      "GET /experiments/models?source=live": models,
+    });
+    render(<MemoryRouter><Experiments /></MemoryRouter>);
+    const user = userEvent.setup();
+    expect(await screen.findByText(/flags were false alarms/)).toBeInTheDocument();
+    expect(screen.getByText(/does not show that the judge is better than the baseline/)).toBeInTheDocument();
+    for (const [tab, expected] of [["Seeded faults", /no_injection_defence/], ["Run-to-run stability", /identical/i], ["Model comparison", /gpt-4o-mini/], ["Judge accuracy", /flags were false alarms/]] as const) {
+      await user.click(screen.getByRole("tab", { name: tab }));
+      expect((await screen.findAllByText(expected)).length).toBeGreaterThan(0);
+      expect(screen.getByText("Live")).toBeInTheDocument();
+    }
+  });
+
+  it("labels a mock experiment result when no live one exists", async () => {
+    fakeApi({ "GET /experiments": index({ calibration: { live: false, mock: false }, faults: { live: false, mock: true } }), "GET /experiments/faults?source=mock": mockFaults });
+    render(<MemoryRouter><Experiments /></MemoryRouter>);
+    expect(await screen.findByText("No stored result yet")).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Seeded faults" }));
+    expect(await screen.findByText("Mock (scripted, not a real model)")).toBeInTheDocument();
   });
 });

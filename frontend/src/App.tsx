@@ -1,7 +1,8 @@
 import { lazy, Suspense } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { api, usd } from "./api";
-import { Loading, Notice, useAsync } from "./components/ui";
+import { ErrorBoundary, Loading, Notice, useAsync } from "./components/ui";
+import { useLocation } from "react-router-dom";
 import Cases from "./pages/Cases";
 import Compare from "./pages/Compare";
 import Overview from "./pages/Overview";
@@ -21,6 +22,7 @@ const NAV = [
 
 export default function App() {
   const config = useAsync(api.config, []);
+  const location = useLocation();
   const budget = useAsync(api.budget, [], 15000);
   const c = config.data;
   const b = budget.data;
@@ -89,6 +91,7 @@ export default function App() {
             <Notice tone="error">Cannot reach the API: {config.error}</Notice>
           </div>
         )}
+        <ErrorBoundary key={location.pathname}>
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/runs" element={<Runs config={c} />} />
@@ -97,6 +100,7 @@ export default function App() {
           <Route path="/experiments" element={<Suspense fallback={<Loading />}><Experiments /></Suspense>} />
           <Route path="/cases" element={<Cases />} />
         </Routes>
+        </ErrorBoundary>
       </main>
       <footer className="mx-auto max-w-7xl px-4 pb-8 text-xs text-muted sm:px-6">
         Independent assessment project by Nitesh Sharma. Not an official Cynbit product. A passing suite does not make an agent safe.
