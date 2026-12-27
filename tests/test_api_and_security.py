@@ -102,6 +102,8 @@ def test_live_mode_refuses_paid_calls_from_a_remote_browser(tmp_path):
         openai_api_key=FAKE_KEY,
         openai_model="mock-small",
         allow_paid_calls=True,
+        force_mock=False,  # explicit, so FORCE_MOCK in the environment (as in CI) cannot change the premise
+        demo_mode=False,
         results_dir=tmp_path,
         frontend_dist=tmp_path / "dist",
     )

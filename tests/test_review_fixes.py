@@ -308,7 +308,13 @@ def test_a_key_alone_never_enables_paid_calls(tmp_path):
     from agentgauge.services import build_services
     from agentgauge.store import Store
 
-    base = {"openai_api_key": "sk-test-0123456789abcdefghijklmnopqrstuv", "openai_model": "gpt-6-luna"}
+    # force_mock and demo_mode are explicit so the environment (FORCE_MOCK is set in CI) cannot change the premise.
+    base = {
+        "openai_api_key": "sk-test-0123456789abcdefghijklmnopqrstuv",
+        "openai_model": "gpt-6-luna",
+        "force_mock": False,
+        "demo_mode": False,
+    }
     off = Settings(**base, allow_paid_calls=False, results_dir=tmp_path, frontend_dist=tmp_path / "dist")
     assert off.key_configured and not off.live and off.mode == "mock" and off.live_switched_off
     services = build_services(off, Store(":memory:"))
